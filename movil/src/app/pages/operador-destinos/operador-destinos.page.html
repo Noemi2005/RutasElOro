@@ -22,64 +22,6 @@
       </a>
     </header>
 
-    <!-- Panel de asistencia de salida seleccionada -->
-    @if (reservasSalida(); as panel) {
-    <section class="tarjeta tarjeta--azul-claro">
-      <div class="operador__encabezado">
-        <div>
-          <h2 class="tarjeta__titulo">Asistencia de Salida</h2>
-          <p class="tarjeta__subtitulo">Fecha: {{ panel.salida.fecha_salida | date: 'medium' }}</p>
-        </div>
-        <button type="button" class="boton boton--secundario boton--compacto" (click)="reservasSalida.set(null)">
-          <span>Cerrar lista</span>
-        </button>
-      </div>
-
-      @if (panel.reservas.length === 0) {
-      <p class="operador__descripcion">No hay reservas registradas en esta salida.</p>
-      } @else {
-      <div class="operador__lista">
-        @for (r of panel.reservas; track r.id) {
-        <article class="tarjeta">
-          <div class="operador__encabezado">
-            <div>
-              <strong>{{ r.visitante_nombre }}</strong>
-              <p class="tarjeta__subtitulo">{{ r.visitante_email }} — Cupos: {{ r.cantidad_cupos }}</p>
-            </div>
-            <span
-              class="insignia"
-              [class.insignia--exito]="r.estado === 'ASISTIDA'"
-              [class.insignia--info]="r.estado === 'CONFIRMADA'"
-              [class.insignia--peligro]="r.estado === 'CANCELADA'"
-            >
-              <ion-icon
-                [name]="
-                  r.estado === 'ASISTIDA'
-                    ? 'checkmark-circle-outline'
-                    : r.estado === 'CONFIRMADA'
-                    ? 'calendar-outline'
-                    : 'close-circle-outline'
-                "
-              ></ion-icon>
-              <span>{{ r.estado }}</span>
-            </span>
-          </div>
-
-          @if (r.estado === 'CONFIRMADA' && salidaYaInicio(panel.salida)) {
-          <div>
-            <button type="button" class="boton boton--principal boton--compacto" (click)="marcarAsistencia(r)">
-              <ion-icon name="checkmark-done-outline"></ion-icon>
-              <span>Marcar Asistida</span>
-            </button>
-          </div>
-          }
-        </article>
-        }
-      </div>
-      }
-    </section>
-    }
-
     <!-- Lista de destinos propios -->
     @if (loading()) {
     <div class="operador__cargando" role="status">
@@ -173,6 +115,81 @@
     </section>
     }
   </main>
+
+  <ion-modal class="reservas-salida-modal" [isOpen]="!!reservasSalida()" (didDismiss)="cerrarReservasSalida()">
+    <ng-template>
+      @if (reservasSalida(); as panel) {
+      <ion-header class="ion-no-border reservas-salida-modal__cabecera">
+        <div class="reservas-salida-modal__barra">
+          <div>
+            <span class="linea-superior">Panel operativo</span>
+            <h2 class="titulo-seccion">Asistencia de <span class="cursiva cursiva--accion">Salida</span></h2>
+            @if (reservasSalidaTitulo()) {
+            <p class="tarjeta__subtitulo">{{ reservasSalidaTitulo() }}</p>
+            }
+            <p class="tarjeta__subtitulo">
+              Fecha: {{ panel.salida.fecha_salida | date: 'medium' }} · Cupos: {{ panel.salida.cupos_disponibles }} / {{
+              panel.salida.capacidad_total }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="reservas-salida-modal__cerrar"
+            (click)="cerrarReservasSalida()"
+            aria-label="Cerrar lista de reservas"
+          >
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        @if (panel.reservas.length === 0) {
+        <p class="operador__descripcion">No hay reservas registradas en esta salida.</p>
+        } @else {
+        <div class="operador__lista">
+          @for (r of panel.reservas; track r.id) {
+          <article class="tarjeta">
+            <div class="operador__encabezado">
+              <div>
+                <strong>{{ r.visitante_nombre }}</strong>
+                <p class="tarjeta__subtitulo">{{ r.visitante_email }} — Cupos: {{ r.cantidad_cupos }}</p>
+              </div>
+              <span
+                class="insignia"
+                [class.insignia--exito]="r.estado === 'ASISTIDA'"
+                [class.insignia--info]="r.estado === 'CONFIRMADA'"
+                [class.insignia--peligro]="r.estado === 'CANCELADA'"
+              >
+                <ion-icon
+                  [name]="
+                    r.estado === 'ASISTIDA'
+                      ? 'checkmark-circle-outline'
+                      : r.estado === 'CONFIRMADA'
+                      ? 'calendar-outline'
+                      : 'close-circle-outline'
+                  "
+                ></ion-icon>
+                <span>{{ r.estado }}</span>
+              </span>
+            </div>
+
+            @if (r.estado === 'CONFIRMADA' && salidaYaInicio(panel.salida)) {
+            <div>
+              <button type="button" class="boton boton--principal boton--compacto" (click)="marcarAsistencia(r)">
+                <ion-icon name="checkmark-done-outline"></ion-icon>
+                <span>Marcar Asistida</span>
+              </button>
+            </div>
+            }
+          </article>
+          }
+        </div>
+        }
+      </ion-content>
+      }
+    </ng-template>
+  </ion-modal>
 
   <ion-modal class="programar-salida-modal" [isOpen]="!!salidaDestinoId()" (didDismiss)="cerrarNuevaSalida()">
     <ng-template>

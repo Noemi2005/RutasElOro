@@ -52,6 +52,10 @@ export class OperadorDestinosPage implements OnInit {
     () => this.destinos().find((d) => d.id === this.salidaDestinoId())?.titulo ?? '',
   );
   readonly reservasSalida = signal<{ salida: Salida; reservas: Reserva[] } | null>(null);
+  readonly reservasSalidaTitulo = computed(() => {
+    const salida = this.reservasSalida()?.salida;
+    return this.destinos().find((d) => d.id === salida?.destino_id)?.titulo ?? '';
+  });
   readonly toastMsg = signal<string | null>(null);
   readonly toastColor = signal<'success' | 'danger'>('success');
 
@@ -159,6 +163,10 @@ export class OperadorDestinosPage implements OnInit {
 
   cerrarNuevaSalida(): void {
     this.salidaDestinoId.set(null);
+  }
+
+  cerrarReservasSalida(): void {
+    this.reservasSalida.set(null);
   }
 
   async guardarSalida(): Promise<void> {
