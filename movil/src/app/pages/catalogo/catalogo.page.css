@@ -94,3 +94,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 520px) {
+  /* En móvil los tres elementos no caben en una fila y "Siguiente" quedaba
+     debajo, fuera de la vista. Dos botones arriba y el texto centrado abajo. */
+  .catalogo__paginacion {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espacio-3);
+  }
+
+  .catalogo__paginacion > .boton:first-child {
+    grid-area: 1 / 1;
+  }
+
+  .catalogo__paginacion > .boton:last-child {
+    grid-area: 1 / 2;
+  }
+
+  .catalogo__pagina-texto {
+    grid-area: 2 / 1 / 3 / 3;
+    text-align: center;
+  }
+}

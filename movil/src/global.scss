@@ -48,10 +48,21 @@ p {
   margin: 0;
 }
 
-:focus-visible {
+/* Anillo de foco para enlaces y botones. Los campos de formulario NO lo usan:
+   el contenedor .campo__control ya marca el foco y el anillo doble se veía
+   como un borde azul dentro del campo (sobre todo en iOS). */
+:focus-visible:not(input):not(select):not(textarea) {
   outline: none;
   box-shadow: var(--anillo-foco);
   border-radius: var(--radio-campo);
+}
+
+/* Ionic marca cada página con .ion-page (flex column). El ":host{display:block}"
+   de las páginas lo anulaba: el contenido crecía de más y la barra de pestañas
+   tapaba el final (paginación, últimas filas del dashboard, etc.). */
+ion-router-outlet > .ion-page {
+  display: flex;
+  flex-direction: column;
 }
 
 .cursiva {
