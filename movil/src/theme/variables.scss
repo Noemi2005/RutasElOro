@@ -1,0 +1,129 @@
+:root {
+  /* Colores de marca (superficies y decoración) */
+  --color-coral: #f17171;
+  --color-amarillo: #f2e072;
+  --color-verde: #a8f172;
+  --color-morado: #be72f4;
+  --color-azul: #71aaed;
+  --color-azul-claro: #d5e6fb;
+  --color-azul-cielo: #afd3ff;
+  --color-fondo: #ffffff;
+
+  /* Texto: siempre oscuro sobre los colores de marca */
+  --color-texto: #1a1a1a;
+  --color-texto-secundario: #4d4d4d;
+  --color-accion: #2a62ba;
+  --color-borde-campo: #767e91;
+  --color-borde-suave: #d5d9e2;
+
+  /* Estados (no usar los colores de marca para estados) */
+  --color-exito-texto: #14532d;
+  --color-exito-fondo: #dcf3e4;
+  --color-aviso-texto: #7a4a00;
+  --color-aviso-fondo: #fff1cc;
+  --color-peligro-texto: #9b1c1c;
+  --color-peligro-fondo: #fde4e1;
+  --color-info-texto: #0b4f6c;
+  --color-info-fondo: #ddf1f9;
+
+  /* Tipografía */
+  --fuente-base: 'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-cursiva: 'Lobster Two', 'Quicksand', cursive;
+  --texto-hero: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  --texto-seccion: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  --texto-tarjeta: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  --texto-superior: clamp(1rem, 0.95rem + 0.25vw, 1.25rem);
+  --texto-cuerpo: 1rem;
+  --texto-apoyo: 0.875rem;
+  --texto-leyenda: 0.75rem;
+
+  /* Espaciado (base 4 px) */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+  --espacio-12: 3rem;
+  --espacio-seccion: clamp(3.5rem, 2rem + 6vw, 7.5rem);
+  --ancho-contenido: 75rem;
+  --margen-pantalla: clamp(1rem, 0.5rem + 2vw, 2rem);
+
+  /* Forma */
+  --radio-tarjeta: 20px;
+  --radio-imagen: 24px;
+  --radio-campo: 12px;
+  --radio-pildora: 999px;
+  --sombra-flotante: 0 12px 32px rgba(26, 26, 26, 0.12);
+  --anillo-foco: 0 0 0 2px var(--color-fondo), 0 0 0 4px var(--color-accion);
+
+  /* Movimiento */
+  --transicion-rapida: 160ms ease;
+
+  /* Ionic */
+  --ion-font-family: var(--fuente-base);
+  --ion-background-color: var(--color-fondo);
+  --ion-text-color: var(--color-texto);
+  --ion-toolbar-background: var(--color-fondo);
+  --ion-toolbar-color: var(--color-texto);
+  --ion-card-background: var(--color-fondo);
+  --ion-item-background: var(--color-fondo);
+  --ion-tab-bar-background: var(--color-fondo);
+  --ion-tab-bar-color: var(--color-texto-secundario);
+  --ion-tab-bar-color-selected: var(--color-accion);
+  --ion-color-primary: #71aaed;
+  --ion-color-primary-rgb: 113, 170, 237;
+  --ion-color-primary-contrast: #1a1a1a;
+  --ion-color-primary-contrast-rgb: 26, 26, 26;
+  --ion-color-primary-shade: #6396d1;
+  --ion-color-primary-tint: #7fb3ef;
+
+  /* Estados Ionic mapeados al sistema de tokens */
+  --ion-color-secondary: #d5e6fb;
+  --ion-color-secondary-rgb: 213, 230, 251;
+  --ion-color-secondary-contrast: #1a1a1a;
+  --ion-color-secondary-contrast-rgb: 26, 26, 26;
+  --ion-color-secondary-shade: #bbcae0;
+  --ion-color-secondary-tint: #dbe9fc;
+
+  --ion-color-success: #dcf3e4;
+  --ion-color-success-rgb: 220, 243, 228;
+  --ion-color-success-contrast: #14532d;
+  --ion-color-success-contrast-rgb: 20, 83, 45;
+  --ion-color-success-shade: #c2d6c9;
+  --ion-color-success-tint: #e0f4e7;
+
+  --ion-color-warning: #fff1cc;
+  --ion-color-warning-rgb: 255, 241, 204;
+  --ion-color-warning-contrast: #7a4a00;
+  --ion-color-warning-contrast-rgb: 122, 74, 0;
+  --ion-color-warning-shade: #e0d4b4;
+  --ion-color-warning-tint: #fff2d1;
+
+  --ion-color-danger: #9b1c1c;
+  --ion-color-danger-rgb: 155, 28, 28;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #881919;
+  --ion-color-danger-tint: #a53333;
+
+  --ion-color-medium: #4d4d4d;
+  --ion-color-medium-rgb: 77, 77, 77;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #444444;
+  --ion-color-medium-tint: #5f5f5f;
+
+  --ion-color-light: #d5e6fb;
+  --ion-color-light-rgb: 213, 230, 251;
+  --ion-color-light-contrast: #1a1a1a;
+  --ion-color-light-contrast-rgb: 26, 26, 26;
+  --ion-color-light-shade: #bbcae0;
+  --ion-color-light-tint: #dbe9fc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicion-rapida: 0ms;
+  }
+}

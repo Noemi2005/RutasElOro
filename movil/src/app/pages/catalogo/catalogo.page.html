@@ -1,0 +1,151 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    titulo="Rutas de El Oro"
+    [autenticado]="true"
+    [enLinea]="network.isOnline()"
+    [usuarioNombre]="auth.usuario()?.nombre ?? null"
+    [usuarioRol]="auth.usuario()?.rol ?? null"
+    (cerrarSesion)="cerrarSesion()"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <main class="contenedor catalogo">
+    <header class="catalogo__encabezado">
+      <div>
+        <span class="linea-superior">Provincia de El Oro</span>
+        <h1 class="titulo-seccion">Catálogo de <span class="cursiva cursiva--accion">Rutas</span></h1>
+      </div>
+      @if (filtroTexto || filtroCanton || filtroCategoriaId) {
+      <button type="button" class="boton boton--secundario boton--compacto" (click)="limpiarFiltros()">
+        <ion-icon name="refresh-outline"></ion-icon>
+        <span>Limpiar filtros</span>
+      </button>
+      }
+    </header>
+
+    <section class="tarjeta catalogo__filtros" aria-label="Filtros del catálogo">
+      <div class="campo catalogo__busqueda">
+        <label class="campo__etiqueta" for="cat-buscar">Buscar destino</label>
+        <div class="campo__control">
+          <ion-icon class="campo__icono" name="search-outline" aria-hidden="true"></ion-icon>
+          <input
+            id="cat-buscar"
+            type="search"
+            [ngModel]="filtroTexto"
+            (ngModelChange)="onTextoChange($event)"
+            placeholder="Buscar por nombre, descripción o cantón"
+          />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label class="campo__etiqueta" for="cat-canton">Cantón</label>
+        <div class="campo__control">
+          <ion-icon class="campo__icono" name="location-outline" aria-hidden="true"></ion-icon>
+          <select id="cat-canton" [ngModel]="filtroCanton" (ngModelChange)="onCantonChange($event)">
+            <option value="">Todos los cantones</option>
+            @for (canton of cantones(); track canton) {
+            <option [value]="canton">{{ canton }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label class="campo__etiqueta" for="cat-categoria">Categoría</label>
+        <div class="campo__control">
+          <ion-icon class="campo__icono" name="funnel-outline" aria-hidden="true"></ion-icon>
+          <select id="cat-categoria" [ngModel]="filtroCategoriaId" (ngModelChange)="onCategoriaChange($event)">
+            <option [ngValue]="null">Todas las categorías</option>
+            @for (cat of categorias(); track cat.id) {
+            <option [ngValue]="cat.id">{{ cat.nombre }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <app-aviso-estado tipo="peligro" [mensaje]="errorMsg()"></app-aviso-estado>
+
+    @if (loading()) {
+    <div class="catalogo__cargando" role="status">
+      <span class="giro" aria-hidden="true"></span>
+      <span>Cargando destinos de El Oro...</span>
+    </div>
+    } @else if (destinos().length === 0 && !errorMsg()) {
+    <app-estado-vacio
+      titulo="Sin destinos disponibles"
+      mensaje="No se encontraron destinos publicados con los filtros seleccionados."
+      icono="compass-outline"
+      textoAccion="Restablecer filtros"
+      formaTipo="ola"
+      formaColor="azul-claro"
+      (accion)="limpiarFiltros()"
+    ></app-estado-vacio>
+    } @else if (destinos().length > 0) {
+    <section class="catalogo__rejilla" aria-label="Destinos turísticos">
+      @for (destino of destinos(); track destino.id) {
+      <a class="tarjeta catalogo__tarjeta" [routerLink]="['/destino', destino.id]">
+        <img class="catalogo__imagen" [src]="destino.imagen_url" [alt]="destino.titulo" />
+
+        <div class="catalogo__cuerpo">
+          <div class="catalogo__etiquetas">
+            <span class="insignia insignia--azul">
+              <ion-icon name="compass-outline"></ion-icon>
+              <span>{{ destino.categoria_nombre }}</span>
+            </span>
+            <span class="insignia insignia--amarillo">
+              <ion-icon name="location-outline"></ion-icon>
+              <span>{{ destino.canton }}</span>
+            </span>
+          </div>
+
+          <h2 class="tarjeta__titulo">{{ destino.titulo }}</h2>
+          <p class="catalogo__descripcion">{{ destino.descripcion }}</p>
+
+          <div class="catalogo__pie">
+            <span class="insignia insignia--info">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>{{ destino.proximas_salidas || 0 }} próximas salidas</span>
+            </span>
+            <span class="insignia insignia--verde">
+              <ion-icon name="star-outline"></ion-icon>
+              <span>{{ destino.calificacion_promedio ? destino.calificacion_promedio + ' / 5' : 'Sin reseñas' }}</span>
+            </span>
+          </div>
+        </div>
+      </a>
+      }
+    </section>
+
+    <nav class="catalogo__paginacion" aria-label="Paginación del catálogo">
+      <button
+        type="button"
+        class="boton boton--secundario boton--compacto"
+        [disabled]="page() <= 1"
+        (click)="cargarCatalogo(page() - 1)"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        <span>Anterior</span>
+      </button>
+
+      <span class="catalogo__pagina-texto"> Página {{ page() }} de {{ totalPages() }} ({{ total() }} destinos) </span>
+
+      <button
+        type="button"
+        class="boton boton--secundario boton--compacto"
+        [disabled]="page() >= totalPages()"
+        (click)="cargarCatalogo(page() + 1)"
+      >
+        <span>Siguiente</span>
+        <ion-icon name="arrow-forward-outline"></ion-icon>
+      </button>
+    </nav>
+    }
+  </main>
+</ion-content>

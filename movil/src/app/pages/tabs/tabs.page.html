@@ -1,0 +1,35 @@
+<ion-tabs>
+  <ion-tab-bar slot="bottom">
+    <ion-tab-button tab="catalogo">
+      <ion-icon name="compass-outline"></ion-icon>
+      <ion-label>Catálogo</ion-label>
+    </ion-tab-button>
+
+    @if (auth.isVisitante()) {
+    <ion-tab-button tab="itinerario">
+      <ion-icon name="bookmark-outline"></ion-icon>
+      <ion-label>Itinerario</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="reservas">
+      <ion-icon name="calendar-outline"></ion-icon>
+      <ion-label>Reservas</ion-label>
+    </ion-tab-button>
+    } @if (auth.isOperador()) {
+    <ion-tab-button tab="operador">
+      <ion-icon name="briefcase-outline"></ion-icon>
+      <ion-label>Mis Destinos</ion-label>
+    </ion-tab-button>
+    } @if (auth.isAdmin()) {
+    <ion-tab-button tab="admin-revision">
+      <ion-icon name="shield-checkmark-outline"></ion-icon>
+      <ion-label>Revisión</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="dashboard">
+      <ion-icon name="bar-chart-outline"></ion-icon>
+      <ion-label>Dashboard</ion-label>
+    </ion-tab-button>
+    }
+  </ion-tab-bar>
+</ion-tabs>

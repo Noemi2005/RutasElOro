@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+.registro {
+  padding-block: var(--espacio-8);
+}
+
+.registro__envoltura {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.registro__tarjeta {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 34rem;
+  padding: var(--espacio-8);
+}
+
+.registro__encabezado {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.registro__pie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+  font-size: var(--texto-apoyo);
+  color: var(--color-texto-secundario);
+}
+
+.registro__forma-ola {
+  position: absolute;
+  top: -10px;
+  left: 4%;
+  width: 120px;
+}
+
+.registro__forma-estrella {
+  position: absolute;
+  bottom: -14px;
+  right: 6%;
+  width: 72px;
+}
+
+@media (max-width: 640px) {
+  .registro__tarjeta {
+    padding: var(--espacio-6);
+  }
+}

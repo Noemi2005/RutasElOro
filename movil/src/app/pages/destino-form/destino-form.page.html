@@ -1,0 +1,189 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    [titulo]="destinoId() ? 'Modificar Destino' : 'Nuevo Destino'"
+    [autenticado]="true"
+    [enLinea]="network.isOnline()"
+    [rutaVolver]="backUrl"
+    textoVolver="Volver"
+    (cerrarSesion)="cerrarSesion()"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <main class="contenedor destino-form">
+    @if (loading()) {
+    <div class="destino-form__cargando" role="status">
+      <span class="giro" aria-hidden="true"></span>
+      <span>Cargando formulario del destino...</span>
+    </div>
+    } @else {
+    <section class="tarjeta tarjeta--flotante destino-form__tarjeta">
+      <header>
+        <span class="linea-superior">Gestión de rutas</span>
+        <h1 class="tarjeta__titulo">
+          {{ destinoId() ? 'Editar información del destino' : 'Registrar nuevo destino turístico' }}
+        </h1>
+        <p class="tarjeta__subtitulo">Puedes agregar o modificar múltiples imágenes (la primera será la portada).</p>
+      </header>
+
+      <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <div class="destino-form__grid">
+          <div class="campo" [class.campo--error]="form.controls.titulo.touched && form.controls.titulo.invalid">
+            <label class="campo__etiqueta" for="df-titulo">Título del destino</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="compass-outline" aria-hidden="true"></ion-icon>
+              <input id="df-titulo" formControlName="titulo" type="text" placeholder="Ej. Cascadas de Zaruma" />
+            </div>
+            @if (form.controls.titulo.touched && form.controls.titulo.invalid) {
+            <span class="campo__error">Mínimo 3 caracteres.</span>
+            }
+          </div>
+
+          <div class="campo" [class.campo--error]="form.controls.canton.touched && form.controls.canton.invalid">
+            <label class="campo__etiqueta" for="df-canton">Cantón</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="location-outline" aria-hidden="true"></ion-icon>
+              <input id="df-canton" formControlName="canton" type="text" placeholder="Ej. Zaruma" />
+            </div>
+            @if (form.controls.canton.touched && form.controls.canton.invalid) {
+            <span class="campo__error">Cantón obligatorio.</span>
+            }
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="df-categoria">Categoría</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="funnel-outline" aria-hidden="true"></ion-icon>
+              <select id="df-categoria" formControlName="categoriaId">
+                @for (c of categorias(); track c.id) {
+                <option [ngValue]="c.id">{{ c.nombre }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          @if (!destinoId() && auth.isAdmin()) {
+          <div class="campo">
+            <label class="campo__etiqueta" for="df-estado">Estado inicial</label>
+            <div class="campo__control">
+              <select id="df-estado" formControlName="estado">
+                <option value="PUBLICADO">PUBLICADO</option>
+                <option value="BORRADOR">BORRADOR</option>
+              </select>
+            </div>
+          </div>
+          }
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="df-latitud">Latitud (-90 a 90)</label>
+            <div class="campo__control">
+              <input id="df-latitud" formControlName="latitud" type="number" step="0.0001" />
+            </div>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="df-longitud">Longitud (-180 a 180)</label>
+            <div class="campo__control">
+              <input id="df-longitud" formControlName="longitud" type="number" step="0.0001" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="campo"
+          [class.campo--error]="form.controls.descripcion.touched && form.controls.descripcion.invalid"
+        >
+          <label class="campo__etiqueta" for="df-descripcion">Descripción</label>
+          <div class="campo__control">
+            <textarea
+              id="df-descripcion"
+              formControlName="descripcion"
+              rows="4"
+              placeholder="Describe el atractivo turístico..."
+            ></textarea>
+          </div>
+          @if (form.controls.descripcion.touched && form.controls.descripcion.invalid) {
+          <span class="campo__error">Mínimo 10 caracteres.</span>
+          }
+        </div>
+
+        <div class="destino-form__galeria-encabezado">
+          <h2 class="tarjeta__titulo">
+            <ion-icon name="images-outline" aria-hidden="true"></ion-icon>
+            <span>Galería de Imágenes ({{ imagenesArray.length }})</span>
+          </h2>
+          <button type="button" class="boton boton--secundario boton--compacto" (click)="agregarImagen()">
+            <ion-icon name="add-outline"></ion-icon>
+            <span>Agregar imagen</span>
+          </button>
+        </div>
+
+        <div class="destino-form__imagenes" formArrayName="imagenes">
+          @for (ctrl of imagenesArray.controls; track $index) {
+          <div class="destino-form__imagen-fila">
+            <div class="campo destino-form__imagen-campo" [class.campo--error]="ctrl.touched && ctrl.invalid">
+              <label class="campo__etiqueta" [attr.for]="'df-img-' + $index">
+                {{ $index === 0 ? 'Imagen 1 (Portada)' : 'Imagen ' + ($index + 1) }}
+              </label>
+              <div class="campo__control">
+                <ion-icon class="campo__icono" name="images-outline" aria-hidden="true"></ion-icon>
+                <input [id]="'df-img-' + $index" [formControlName]="$index" type="url" placeholder="https://..." />
+              </div>
+              @if (ctrl.touched && ctrl.invalid) {
+              <span class="campo__error">Ingresa una URL válida.</span>
+              }
+            </div>
+
+            @if (imagenesArray.length > 1) {
+            <button
+              type="button"
+              class="boton boton--peligro boton--compacto"
+              aria-label="Eliminar imagen"
+              (click)="eliminarImagen($index)"
+            >
+              <ion-icon name="trash-outline"></ion-icon>
+              <span>Quitar</span>
+            </button>
+            }
+          </div>
+          }
+        </div>
+
+        <div class="destino-form__vistas">
+          @for (ctrl of imagenesArray.controls; track $index) { @if (ctrl.value) {
+          <figure class="destino-form__vista">
+            <img [src]="ctrl.value" [alt]="'Vista previa ' + ($index + 1)" />
+            <figcaption class="tarjeta__subtitulo">{{ $index === 0 ? 'Portada' : 'Foto ' + ($index + 1) }}</figcaption>
+          </figure>
+          } }
+        </div>
+
+        <app-aviso-estado tipo="peligro" [mensaje]="errorMsg()"></app-aviso-estado>
+
+        <div class="destino-form__acciones">
+          <button type="submit" class="boton boton--principal" [disabled]="saving()">
+            @if (saving()) {
+            <span class="giro" aria-hidden="true"></span>
+            <span>Guardando...</span>
+            } @else {
+            <ion-icon name="save-outline"></ion-icon>
+            <span>{{ destinoId() ? 'Guardar Cambios' : 'Crear Destino' }}</span>
+            }
+          </button>
+          <button type="button" class="boton boton--secundario" (click)="cancelar()">
+            <span>Cancelar</span>
+          </button>
+        </div>
+      </form>
+    </section>
+    }
+  </main>
+
+  <ion-toast
+    [isOpen]="!!toastMsg()"
+    [message]="toastMsg() || ''"
+    color="success"
+    [duration]="2500"
+    (didDismiss)="toastMsg.set(null)"
+  ></ion-toast>
+</ion-content>

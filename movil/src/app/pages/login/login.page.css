@@ -1,0 +1,86 @@
+:host {
+  display: block;
+}
+
+.acceso {
+  padding-block: var(--espacio-6);
+}
+
+.acceso__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 32rem) minmax(0, 1fr);
+  gap: var(--espacio-8);
+  align-items: center;
+}
+
+.acceso__tarjeta {
+  padding: var(--espacio-8);
+}
+
+.acceso__encabezado {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.acceso__pie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+  font-size: var(--texto-apoyo);
+  color: var(--color-texto-secundario);
+}
+
+.acceso__lateral {
+  position: relative;
+  padding: var(--espacio-4);
+}
+
+.acceso__destacado {
+  position: relative;
+  z-index: 1;
+}
+
+.acceso__destacado-texto {
+  color: var(--color-texto-secundario);
+}
+
+.acceso__forma-ruta {
+  position: absolute;
+  top: -12px;
+  right: 8px;
+  width: 96px;
+}
+
+.acceso__forma-sol {
+  position: absolute;
+  bottom: -14px;
+  left: 0;
+  width: 78px;
+}
+
+@media (max-width: 900px) {
+  .acceso {
+    padding-top: var(--espacio-4);
+    padding-bottom: var(--espacio-12);
+  }
+
+  .acceso__grid {
+    grid-template-columns: 1fr;
+    gap: var(--espacio-6);
+  }
+
+  .acceso__tarjeta {
+    padding: var(--espacio-6);
+    gap: var(--espacio-4);
+  }
+
+  .acceso__tarjeta .formulario {
+    gap: var(--espacio-4);
+  }
+
+  .acceso__lateral {
+    padding: var(--espacio-2) 0 0;
+  }
+}

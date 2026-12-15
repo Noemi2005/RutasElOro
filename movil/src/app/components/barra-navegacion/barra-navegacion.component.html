@@ -1,0 +1,55 @@
+<header class="barra">
+  <div class="contenedor barra__interior">
+    <div class="barra__izquierda">
+      @if (rutaVolver()) {
+        <a class="boton boton--secundario boton--compacto" [routerLink]="rutaVolver()">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+          <span class="barra__texto-volver">{{ textoVolver() }}</span>
+        </a>
+      }
+      <a class="barra__marca" [routerLink]="autenticado() ? '/tabs/catalogo' : '/portada'">
+        @if (titulo() === 'Rutas de El Oro') {
+          <img class="barra__logo" src="assets/logo-rutas-el-oro.jpeg" alt="Rutas de El Oro" />
+        } @else {
+          <img class="barra__emblema-img" src="assets/logo-icono.png" alt="Rutas de El Oro" />
+          <span class="barra__titulo">{{ titulo() }}</span>
+        }
+      </a>
+    </div>
+
+    <div class="barra__acciones">
+      @if (autenticado()) {
+        <span class="insignia" [class.insignia--exito]="enLinea()" [class.insignia--aviso]="!enLinea()">
+          <ion-icon [name]="enLinea() ? 'wifi-outline' : 'cloud-offline-outline'"></ion-icon>
+          <span>{{ enLinea() ? 'En línea' : 'Sin conexión' }}</span>
+        </span>
+
+        @if (usuarioNombre()) {
+          <span class="barra__usuario"> {{ usuarioNombre() }} ({{ usuarioRol() }}) </span>
+        }
+
+        <button
+          type="button"
+          class="boton boton--secundario boton--compacto"
+          aria-label="Cerrar sesión"
+          (click)="cerrarSesion.emit()"
+        >
+          <ion-icon name="log-out-outline"></ion-icon>
+          <span class="barra__texto-salir">Salir</span>
+        </button>
+      } @else if (modoPublico()) {
+        <nav aria-label="Navegación pública" class="barra__nav">
+          @if (vistaPublicaActual() !== 'portada') {
+            <a class="boton boton--enlace" routerLink="/portada">Rutas</a>
+          }
+          @if (vistaPublicaActual() !== 'login') {
+            <a class="boton boton--secundario boton--compacto" routerLink="/login">Ingresar</a>
+          }
+          @if (vistaPublicaActual() !== 'register') {
+            <a class="boton boton--principal boton--compacto" routerLink="/register">Crear cuenta</a>
+          }
+        </nav>
+      }
+    </div>
+  </div>
+</header>

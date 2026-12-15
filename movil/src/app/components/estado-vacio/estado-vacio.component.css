@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+.vacio {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-12) var(--espacio-6);
+  background-color: var(--color-fondo);
+  border: 1.5px solid var(--color-borde-suave);
+  border-radius: var(--radio-tarjeta);
+}
+
+.vacio__forma {
+  width: 110px;
+}
+
+.vacio__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radio-pildora);
+  background-color: var(--color-azul-claro);
+  color: var(--color-accion);
+  font-size: 1.5rem;
+}
+
+.vacio__titulo {
+  font-size: var(--texto-tarjeta);
+  font-weight: 600;
+}
+
+.vacio__mensaje {
+  max-width: 34rem;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-cuerpo);
+}

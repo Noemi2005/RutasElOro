@@ -1,0 +1,141 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    [titulo]="contenido.marca.nombre"
+    [modoPublico]="true"
+    vistaPublicaActual="portada"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <main>
+    <!-- Hero turístico -->
+    <section class="portada-hero">
+      <div class="contenedor portada-hero__grid">
+        <div class="portada-hero__texto">
+          <span class="linea-superior">{{ contenido.portada.lineaSuperior }}</span>
+          <h1 class="portada-hero__titulo">
+            {{ contenido.portada.tituloInicio }}
+            <span class="cursiva cursiva--accion">{{ contenido.portada.tituloCursiva }}</span>
+          </h1>
+          <p class="texto-apoyo">{{ contenido.portada.subtitulo }}</p>
+
+          <div class="portada-hero__acciones">
+            <a class="boton boton--principal" routerLink="/login">
+              <ion-icon name="log-in-outline"></ion-icon>
+              <span>{{ contenido.portada.ctaPrincipal }}</span>
+            </a>
+            <a class="boton boton--secundario" routerLink="/register">
+              <ion-icon name="person-add-outline"></ion-icon>
+              <span>{{ contenido.portada.ctaSecundario }}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="portada-hero__panel">
+          <app-forma-decorativa class="portada-hero__forma-sol" tipo="sol" color="amarillo"></app-forma-decorativa>
+          <app-forma-decorativa
+            class="portada-hero__forma-ruta forma-extra-escritorio"
+            tipo="ruta"
+            color="coral"
+          ></app-forma-decorativa>
+          <app-forma-decorativa
+            class="portada-hero__forma-montana forma-extra-escritorio"
+            tipo="montana"
+            color="verde"
+          ></app-forma-decorativa>
+
+          <div class="tarjeta tarjeta--azul-claro portada-hero__tarjeta">
+            <img class="portada-hero__logo" src="assets/logo-rutas-el-oro.jpeg" [alt]="contenido.marca.nombre" />
+            <h2 class="tarjeta__titulo">{{ contenido.portada.etiquetaVisual }}</h2>
+            <p class="portada-hero__lema">{{ contenido.marca.lema }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Destacados de El Oro -->
+    <section class="seccion">
+      <div class="contenedor">
+        <header class="encabezado-seccion">
+          <span class="linea-superior">{{ contenido.portada.destacadosEncabezado.lineaSuperior }}</span>
+          <h2 class="titulo-seccion">
+            {{ contenido.portada.destacadosEncabezado.tituloInicio }}
+            <span class="cursiva cursiva--accion">{{ contenido.portada.destacadosEncabezado.tituloCursiva }}</span>
+          </h2>
+          <p class="texto-apoyo">{{ contenido.portada.destacadosEncabezado.apoyo }}</p>
+        </header>
+
+        <div class="portada-rejilla">
+          @for (item of contenido.portada.destacados; track item.titulo) {
+          <article class="tarjeta">
+            <span
+              class="insignia"
+              [class.insignia--coral]="item.color === 'coral'"
+              [class.insignia--amarillo]="item.color === 'amarillo'"
+              [class.insignia--verde]="item.color === 'verde'"
+              [class.insignia--azul]="item.color === 'azul'"
+            >
+              <ion-icon [name]="item.icono"></ion-icon>
+              <span>{{ item.etiqueta }}</span>
+            </span>
+            <h3 class="tarjeta__titulo">{{ item.titulo }}</h3>
+            <p class="portada-tarjeta__texto">{{ item.descripcion }}</p>
+          </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Cómo funciona -->
+    <section class="seccion">
+      <div class="contenedor">
+        <header class="encabezado-seccion">
+          <span class="linea-superior">{{ contenido.portada.pasosEncabezado.lineaSuperior }}</span>
+          <h2 class="titulo-seccion">
+            {{ contenido.portada.pasosEncabezado.tituloInicio }}
+            <span class="cursiva cursiva--accion">{{ contenido.portada.pasosEncabezado.tituloCursiva }}</span>
+          </h2>
+          <p class="texto-apoyo">{{ contenido.portada.pasosEncabezado.apoyo }}</p>
+        </header>
+
+        <div class="portada-pasos">
+          @for (paso of contenido.portada.pasos; track paso.numero) {
+          <article class="tarjeta">
+            <span
+              class="insignia"
+              [class.insignia--amarillo]="paso.color === 'amarillo'"
+              [class.insignia--verde]="paso.color === 'verde'"
+              [class.insignia--coral]="paso.color === 'coral'"
+            >
+              <ion-icon name="location-outline"></ion-icon>
+              <span>Paso {{ paso.numero }}</span>
+            </span>
+            <h3 class="tarjeta__titulo">{{ paso.titulo }}</h3>
+            <p class="portada-tarjeta__texto">{{ paso.descripcion }}</p>
+          </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Cierre -->
+    <section class="seccion portada-cierre">
+      <div class="contenedor">
+        <div class="portada-banner">
+          <div class="portada-banner__contenido">
+            <h2 class="titulo-seccion">
+              {{ contenido.portada.cierre.tituloInicio }}
+              <span class="cursiva">{{ contenido.portada.cierre.tituloCursiva }}</span>
+              {{ contenido.portada.cierre.tituloFin }}
+            </h2>
+            <p class="portada-banner__texto">{{ contenido.portada.cierre.descripcion }}</p>
+          </div>
+          <a class="boton boton--claro" routerLink="/login">
+            <span>{{ contenido.portada.cierre.boton }}</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+</ion-content>

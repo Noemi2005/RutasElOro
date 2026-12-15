@@ -1,0 +1,37 @@
+@switch (tipo()) {
+  @case ('ruta') {
+    <svg viewBox="0 0 120 60" fill="none" class="forma__svg forma__svg--trazo">
+      <path d="M6 40c12-28 24 22 36-6s24 22 36-6 24 22 36-6" />
+    </svg>
+  }
+  @case ('ola') {
+    <svg viewBox="0 0 120 50" fill="none" class="forma__svg forma__svg--trazo">
+      <path d="M6 30c14-18 28 18 42 0s28 18 42 0 18-8 24 0" />
+    </svg>
+  }
+  @case ('espiral') {
+    <svg viewBox="0 0 60 140" fill="none" class="forma__svg forma__svg--trazo">
+      <path d="M30 6c18 0 18 22 0 22S12 50 30 50s18 22 0 22-18 22 0 22 18 22 0 22-18 16 0 16" />
+    </svg>
+  }
+  @case ('montana') {
+    <svg viewBox="0 0 160 100" class="forma__svg forma__svg--relleno">
+      <path d="M12 88 54 22c4-6 12-6 16 0l20 30 16-20c4-5 12-5 16 0l26 56H12Z" />
+    </svg>
+  }
+  @case ('estrella') {
+    <svg viewBox="0 0 100 100" class="forma__svg forma__svg--relleno">
+      <path d="M50 4c4 30 16 42 46 46-30 4-42 16-46 46-4-30-16-42-46-46 30-4 42-16 46-46Z" />
+    </svg>
+  }
+  @case ('sol') {
+    <svg viewBox="0 0 100 100" class="forma__svg forma__svg--relleno">
+      <circle cx="50" cy="50" r="28" />
+    </svg>
+  }
+  @case ('mancha') {
+    <svg viewBox="0 0 200 160" class="forma__svg forma__svg--relleno">
+      <path d="M38 20c30-22 86-16 120 4s44 64 22 92-78 46-118 34S-6 106 2 72 8 42 38 20Z" />
+    </svg>
+  }
+}

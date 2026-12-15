@@ -1,0 +1,120 @@
+:host {
+  display: block;
+}
+
+.portada-hero {
+  padding-top: var(--espacio-8);
+}
+
+.portada-hero__grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--espacio-8);
+  align-items: center;
+}
+
+.portada-hero__titulo {
+  font-size: var(--texto-hero);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.portada-hero__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-6);
+}
+
+.portada-hero__panel {
+  position: relative;
+  padding: var(--espacio-6);
+}
+
+.portada-hero__tarjeta {
+  position: relative;
+  z-index: 1;
+}
+
+.portada-hero__logo {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  border-radius: var(--radio-campo);
+  background-color: var(--color-fondo);
+  padding: var(--espacio-2);
+}
+
+.portada-hero__lema {
+  color: var(--color-texto-secundario);
+}
+
+.portada-hero__forma-sol {
+  position: absolute;
+  top: -12px;
+  right: 12px;
+  width: 84px;
+}
+
+.portada-hero__forma-ruta {
+  position: absolute;
+  bottom: -16px;
+  left: -8px;
+  width: 110px;
+}
+
+.portada-hero__forma-montana {
+  position: absolute;
+  bottom: -12px;
+  right: 24px;
+  width: 120px;
+}
+
+.portada-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--espacio-6);
+}
+
+.portada-pasos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--espacio-6);
+}
+
+.portada-tarjeta__texto {
+  color: var(--color-texto-secundario);
+}
+
+.portada-cierre {
+  padding-bottom: var(--espacio-12);
+}
+
+.portada-banner {
+  background-color: var(--color-azul);
+  color: var(--color-texto);
+  border-radius: var(--radio-imagen);
+  padding: var(--espacio-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-6);
+  flex-wrap: wrap;
+}
+
+.portada-banner__contenido {
+  display: grid;
+  gap: var(--espacio-3);
+  max-width: 40rem;
+}
+
+.portada-banner__texto {
+  color: var(--color-texto);
+}
+
+@media (max-width: 900px) {
+  .portada-hero__grid {
+    grid-template-columns: 1fr;
+  }
+}

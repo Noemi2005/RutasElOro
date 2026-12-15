@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+.reservas {
+  display: grid;
+  gap: var(--espacio-6);
+  padding-block: var(--espacio-6);
+}
+
+.reservas__cola-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  flex-wrap: wrap;
+}
+
+.reservas__rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--espacio-6);
+}
+
+.reservas__etiquetas,
+.reservas__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.reservas__detalles {
+  display: grid;
+  gap: var(--espacio-1);
+  color: var(--color-texto-secundario);
+}
+
+.reservas__cargando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-8);
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+}

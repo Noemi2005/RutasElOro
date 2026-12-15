@@ -1,0 +1,97 @@
+:host {
+  display: block;
+}
+
+.barra {
+  background-color: var(--color-fondo);
+  border-bottom: 1.5px solid var(--color-borde-suave);
+  padding-block: var(--espacio-2);
+}
+
+.barra__interior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  flex-wrap: wrap;
+}
+
+.barra__izquierda {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.barra__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  text-decoration: none;
+  color: var(--color-texto);
+  min-width: 0;
+}
+
+.barra__logo {
+  display: block;
+  height: 44px;
+  width: auto;
+  max-width: 170px;
+  object-fit: contain;
+}
+
+.barra__emblema-img {
+  display: block;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: var(--radio-campo);
+  border: 1px solid var(--color-borde-suave);
+  background-color: var(--color-fondo);
+  flex-shrink: 0;
+}
+
+.barra__titulo {
+  font-size: var(--texto-superior);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barra__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  flex-wrap: wrap;
+}
+
+.barra__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  flex-wrap: wrap;
+}
+
+.barra__usuario {
+  font-size: var(--texto-apoyo);
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+}
+
+@media (max-width: 640px) {
+  .barra__logo {
+    height: 36px;
+    max-width: 136px;
+  }
+
+  .barra__titulo {
+    font-size: var(--texto-cuerpo);
+  }
+
+  .barra__usuario,
+  .barra__texto-salir,
+  .barra__texto-volver {
+    display: none;
+  }
+}

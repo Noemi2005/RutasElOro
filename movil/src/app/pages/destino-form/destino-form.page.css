@@ -1,0 +1,92 @@
+:host {
+  display: block;
+}
+
+.destino-form {
+  padding-block: var(--espacio-6);
+}
+
+.destino-form__cargando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-8);
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+}
+
+.destino-form__tarjeta {
+  max-width: 56rem;
+  margin-inline: auto;
+  padding: var(--espacio-8);
+}
+
+.destino-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--espacio-4);
+}
+
+.destino-form__galeria-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  flex-wrap: wrap;
+}
+
+.destino-form__galeria-encabezado h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.destino-form__imagenes {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.destino-form__imagen-fila {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--espacio-3);
+  flex-wrap: wrap;
+}
+
+.destino-form__imagen-campo {
+  flex: 1;
+  min-width: 240px;
+}
+
+.destino-form__vistas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--espacio-4);
+}
+
+.destino-form__vista {
+  margin: 0;
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.destino-form__vista img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: var(--radio-campo);
+  display: block;
+}
+
+.destino-form__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+}
+
+@media (max-width: 640px) {
+  .destino-form__tarjeta {
+    padding: var(--espacio-6);
+  }
+}

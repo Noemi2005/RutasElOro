@@ -1,0 +1,22 @@
+:host {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.forma__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.forma__svg--trazo {
+  stroke: var(--forma-color);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.forma__svg--relleno {
+  fill: var(--forma-color);
+}

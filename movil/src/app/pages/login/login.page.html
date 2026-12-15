@@ -1,0 +1,108 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    [titulo]="contenido.marca.nombre"
+    [modoPublico]="true"
+    vistaPublicaActual="login"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <main class="acceso">
+    <div class="contenedor acceso__grid">
+      <section class="tarjeta tarjeta--flotante acceso__tarjeta">
+        <header class="acceso__encabezado">
+          <span class="linea-superior">{{ contenido.login.lineaSuperior }}</span>
+          <h1 class="titulo-seccion">
+            {{ contenido.login.tituloInicio }}
+            <span class="cursiva cursiva--accion">{{ contenido.login.tituloCursiva }}</span>
+          </h1>
+          <p class="texto-apoyo">{{ contenido.login.subtitulo }}</p>
+        </header>
+
+        <form class="formulario" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <div class="campo" [class.campo--error]="form.controls.email.touched && form.controls.email.invalid">
+            <label class="campo__etiqueta" for="login-email">{{ contenido.login.etiquetaCorreo }}</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="mail-outline" aria-hidden="true"></ion-icon>
+              <input
+                id="login-email"
+                formControlName="email"
+                type="email"
+                [placeholder]="contenido.login.placeholderCorreo"
+                autocomplete="email"
+              />
+            </div>
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="campo__error">{{ contenido.login.errorCorreo }}</span>
+            }
+          </div>
+
+          <div class="campo" [class.campo--error]="form.controls.password.touched && form.controls.password.invalid">
+            <label class="campo__etiqueta" for="login-password">{{ contenido.login.etiquetaClave }}</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+              <input
+                id="login-password"
+                formControlName="password"
+                [type]="mostrarClave() ? 'text' : 'password'"
+                [placeholder]="contenido.login.placeholderClave"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="campo__ver"
+                [attr.aria-pressed]="mostrarClave()"
+                [attr.aria-label]="mostrarClave() ? contenido.login.ocultarClave : contenido.login.verClave"
+                (click)="alternarClave()"
+              >
+                <ion-icon [name]="mostrarClave() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+              </button>
+            </div>
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="campo__error">{{ contenido.login.errorClave }}</span>
+            }
+          </div>
+
+          <app-aviso-estado tipo="peligro" [mensaje]="errorMsg()"></app-aviso-estado>
+
+          <button type="submit" class="boton boton--principal boton--bloque" [disabled]="loading()">
+            @if (loading()) {
+            <span class="giro" aria-hidden="true"></span>
+            <span>{{ contenido.login.botonEnviando }}</span>
+            } @else {
+            <span>{{ contenido.login.botonEnviar }}</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+            }
+          </button>
+        </form>
+
+        <footer class="acceso__pie">
+          <span>{{ contenido.login.pieTexto }}</span>
+          <a class="boton boton--enlace" routerLink="/register">{{ contenido.login.pieEnlace }}</a>
+        </footer>
+      </section>
+
+      <aside class="acceso__lateral">
+        <app-forma-decorativa class="acceso__forma-ruta" tipo="ruta" color="coral"></app-forma-decorativa>
+        <app-forma-decorativa
+          class="acceso__forma-sol forma-extra-escritorio"
+          tipo="sol"
+          color="amarillo"
+        ></app-forma-decorativa>
+
+        <div class="tarjeta tarjeta--azul-claro acceso__destacado">
+          <span class="insignia insignia--verde">
+            <ion-icon name="compass-outline"></ion-icon>
+            <span>{{ contenido.login.tarjetaLateral.etiqueta }}</span>
+          </span>
+          <h2 class="tarjeta__titulo">{{ contenido.login.tarjetaLateral.titulo }}</h2>
+          <p class="acceso__destacado-texto">{{ contenido.login.tarjetaLateral.descripcion }}</p>
+          <a class="boton boton--secundario" routerLink="/portada">
+            <ion-icon name="map-outline"></ion-icon>
+            <span>{{ contenido.login.enlacePortada }}</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </main>
+</ion-content>

@@ -1,0 +1,114 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    [titulo]="contenido.marca.nombre"
+    [modoPublico]="true"
+    vistaPublicaActual="register"
+    rutaVolver="/login"
+    [textoVolver]="contenido.registro.volverLogin"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <main class="registro">
+    <div class="contenedor registro__envoltura">
+      <app-forma-decorativa class="registro__forma-ola" tipo="ola" color="azul-claro"></app-forma-decorativa>
+      <app-forma-decorativa
+        class="registro__forma-estrella forma-extra-escritorio"
+        tipo="estrella"
+        color="amarillo"
+      ></app-forma-decorativa>
+
+      <section class="tarjeta tarjeta--flotante registro__tarjeta">
+        <header class="registro__encabezado">
+          <span class="linea-superior">{{ contenido.registro.lineaSuperior }}</span>
+          <h1 class="titulo-seccion">
+            {{ contenido.registro.tituloInicio }}
+            <span class="cursiva cursiva--accion">{{ contenido.registro.tituloCursiva }}</span>
+          </h1>
+          <p class="texto-apoyo">{{ contenido.registro.subtitulo }}</p>
+        </header>
+
+        <form class="formulario" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <div class="campo" [class.campo--error]="form.controls.nombre.touched && form.controls.nombre.invalid">
+            <label class="campo__etiqueta" for="reg-nombre">{{ contenido.registro.etiquetaNombre }}</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="person-outline" aria-hidden="true"></ion-icon>
+              <input
+                id="reg-nombre"
+                formControlName="nombre"
+                type="text"
+                [placeholder]="contenido.registro.placeholderNombre"
+                autocomplete="name"
+              />
+            </div>
+            @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+            <span class="campo__error">{{ contenido.registro.errorNombre }}</span>
+            }
+          </div>
+
+          <div class="campo" [class.campo--error]="form.controls.email.touched && form.controls.email.invalid">
+            <label class="campo__etiqueta" for="reg-email">{{ contenido.registro.etiquetaCorreo }}</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="mail-outline" aria-hidden="true"></ion-icon>
+              <input
+                id="reg-email"
+                formControlName="email"
+                type="email"
+                [placeholder]="contenido.registro.placeholderCorreo"
+                autocomplete="email"
+              />
+            </div>
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="campo__error">{{ contenido.registro.errorCorreo }}</span>
+            }
+          </div>
+
+          <div class="campo" [class.campo--error]="form.controls.password.touched && form.controls.password.invalid">
+            <label class="campo__etiqueta" for="reg-password">{{ contenido.registro.etiquetaClave }}</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+              <input
+                id="reg-password"
+                formControlName="password"
+                [type]="mostrarClave() ? 'text' : 'password'"
+                [placeholder]="contenido.registro.placeholderClave"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="campo__ver"
+                [attr.aria-pressed]="mostrarClave()"
+                [attr.aria-label]="mostrarClave() ? contenido.login.ocultarClave : contenido.login.verClave"
+                (click)="alternarClave()"
+              >
+                <ion-icon [name]="mostrarClave() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+              </button>
+            </div>
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="campo__error">{{ contenido.registro.errorClave }}</span>
+            } @else {
+            <span class="campo__ayuda">{{ contenido.registro.ayudaClave }}</span>
+            }
+          </div>
+
+          <app-aviso-estado tipo="peligro" [mensaje]="errorMsg()"></app-aviso-estado>
+
+          <button type="submit" class="boton boton--principal boton--bloque" [disabled]="loading()">
+            @if (loading()) {
+            <span class="giro" aria-hidden="true"></span>
+            <span>{{ contenido.registro.botonEnviando }}</span>
+            } @else {
+            <ion-icon name="person-add-outline"></ion-icon>
+            <span>{{ contenido.registro.botonEnviar }}</span>
+            }
+          </button>
+        </form>
+
+        <footer class="registro__pie">
+          <span>{{ contenido.registro.pieTexto }}</span>
+          <a class="boton boton--enlace" routerLink="/login">{{ contenido.registro.pieEnlace }}</a>
+        </footer>
+      </section>
+    </div>
+  </main>
+</ion-content>

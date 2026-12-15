@@ -1,0 +1,167 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    titulo="Dashboard de Indicadores"
+    [autenticado]="true"
+    [enLinea]="network.isOnline()"
+    [usuarioNombre]="auth.usuario()?.nombre ?? null"
+    [usuarioRol]="auth.usuario()?.rol ?? null"
+    (cerrarSesion)="cerrarSesion()"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <main class="contenedor dashboard">
+    <header class="dashboard__encabezado">
+      <div>
+        <span class="linea-superior">Indicadores provinciales</span>
+        <h1 class="titulo-seccion">Panel de <span class="cursiva cursiva--accion">Indicadores</span></h1>
+      </div>
+      <button type="button" class="boton boton--secundario boton--compacto" (click)="limpiarFiltros()">
+        <ion-icon name="refresh-outline"></ion-icon>
+        <span>Limpiar filtros</span>
+      </button>
+    </header>
+
+    <!-- Filtros -->
+    <section class="tarjeta dashboard__filtros" aria-label="Filtros del dashboard">
+      <div class="campo">
+        <label class="campo__etiqueta" for="dash-canton">Cantón</label>
+        <div class="campo__control">
+          <ion-icon class="campo__icono" name="location-outline" aria-hidden="true"></ion-icon>
+          <select id="dash-canton" [ngModel]="filtroCanton" (ngModelChange)="onCantonChange($event)">
+            <option value="">Todos los cantones</option>
+            @for (c of cantones(); track c) {
+            <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label class="campo__etiqueta" for="dash-desde">Salida desde</label>
+        <div class="campo__control">
+          <ion-icon class="campo__icono" name="calendar-outline" aria-hidden="true"></ion-icon>
+          <input
+            id="dash-desde"
+            type="date"
+            [ngModel]="filtroFechaDesde"
+            (ngModelChange)="onFechaDesdeChange($event)"
+          />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label class="campo__etiqueta" for="dash-hasta">Salida hasta</label>
+        <div class="campo__control">
+          <ion-icon class="campo__icono" name="calendar-outline" aria-hidden="true"></ion-icon>
+          <input
+            id="dash-hasta"
+            type="date"
+            [ngModel]="filtroFechaHasta"
+            (ngModelChange)="onFechaHastaChange($event)"
+          />
+        </div>
+      </div>
+    </section>
+
+    @if (loading()) {
+    <div class="dashboard__cargando" role="status">
+      <span class="giro" aria-hidden="true"></span>
+      <span>Calculando indicadores...</span>
+    </div>
+    } @if (indicadores(); as kpi) {
+    <!-- Tarjetas KPI principales -->
+    <section class="dashboard__kpis" aria-label="Tarjetas KPI">
+      <article class="tarjeta">
+        <span class="tarjeta__subtitulo">Ocupación Filtrada</span>
+        <strong class="dashboard__kpi-valor">{{ kpi.porcentajeOcupacionTexto }}</strong>
+        <p class="dashboard__kpi-detalle">{{ kpi.cuposOcupados }} de {{ kpi.capacidadTotal }} cupos</p>
+        <ion-progress-bar
+          [value]="kpi.porcentajeOcupacion ? kpi.porcentajeOcupacion / 100 : 0"
+          color="primary"
+        ></ion-progress-bar>
+      </article>
+
+      <article class="tarjeta">
+        <span class="tarjeta__subtitulo">Calificación Promedio</span>
+        <strong class="dashboard__kpi-valor">{{ kpi.calificacionPromedioTexto }}</strong>
+        <p class="dashboard__kpi-detalle">Reseñas visibles: {{ kpi.totalResenasVisibles }}</p>
+      </article>
+
+      <article class="tarjeta">
+        <span class="tarjeta__subtitulo">Salidas Filtradas</span>
+        <strong class="dashboard__kpi-valor">{{ kpi.totalSalidas }}</strong>
+        <p class="dashboard__kpi-detalle">Capacidad total: {{ kpi.capacidadTotal }}</p>
+      </article>
+
+      <article class="tarjeta">
+        <span class="tarjeta__subtitulo">Reservas por Estado</span>
+        <strong class="dashboard__kpi-valor">
+          {{ kpi.reservasPorEstado.CONFIRMADA + kpi.reservasPorEstado.ASISTIDA + kpi.reservasPorEstado.CANCELADA }}
+        </strong>
+        <div class="dashboard__estados">
+          <span class="insignia insignia--azul">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>Conf: {{ kpi.reservasPorEstado.CONFIRMADA }}</span>
+          </span>
+          <span class="insignia insignia--exito">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <span>Asist: {{ kpi.reservasPorEstado.ASISTIDA }}</span>
+          </span>
+          <span class="insignia insignia--peligro">
+            <ion-icon name="close-circle-outline"></ion-icon>
+            <span>Canc: {{ kpi.reservasPorEstado.CANCELADA }}</span>
+          </span>
+        </div>
+      </article>
+    </section>
+    }
+
+    <!-- Gráficas 2D (Chart.js) -->
+    <section class="dashboard__graficas" aria-label="Gráficas estadísticas">
+      <article class="tarjeta">
+        <header>
+          <h2 class="tarjeta__titulo">Reservas por Estado</h2>
+          <p class="tarjeta__subtitulo">Gráfica de barras 2D según filtros aplicados</p>
+        </header>
+        <canvas #reservasCanvas></canvas>
+      </article>
+
+      <article class="tarjeta">
+        <header>
+          <h2 class="tarjeta__titulo">Distribución de Ocupación</h2>
+          <p class="tarjeta__subtitulo">Cupos ocupados vs disponibles</p>
+        </header>
+        <canvas #ocupacionCanvas></canvas>
+      </article>
+    </section>
+
+    <!-- Ocupación por cantón -->
+    <section class="tarjeta" aria-label="Ocupación por cantón">
+      <h2 class="tarjeta__titulo">Ocupación por Cantón</h2>
+
+      @if (indicadores()?.ocupacionPorCanton?.length) {
+      <div class="dashboard__cantones">
+        @for (item of indicadores()!.ocupacionPorCanton; track item.canton) {
+        <div class="dashboard__canton-fila">
+          <div class="dashboard__canton-info">
+            <strong>{{ item.canton }}</strong>
+            <p class="tarjeta__subtitulo">{{ item.cuposOcupados }} / {{ item.capacidadTotal }} cupos</p>
+            <ion-progress-bar
+              [value]="item.porcentajeOcupacion ? item.porcentajeOcupacion / 100 : 0"
+              color="primary"
+            ></ion-progress-bar>
+          </div>
+          <span class="insignia insignia--info">
+            <ion-icon name="bar-chart-outline"></ion-icon>
+            <span>{{ item.porcentajeOcupacion !== null ? item.porcentajeOcupacion + '%' : 'Sin datos' }}</span>
+          </span>
+        </div>
+        }
+      </div>
+      } @else {
+      <p class="dashboard__kpi-detalle">Sin datos para los filtros seleccionados.</p>
+      }
+    </section>
+  </main>
+</ion-content>

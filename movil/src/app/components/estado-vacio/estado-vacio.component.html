@@ -1,0 +1,16 @@
+<section class="vacio">
+  <app-forma-decorativa class="vacio__forma" [tipo]="formaTipo()" [color]="formaColor()"></app-forma-decorativa>
+
+  <span class="vacio__icono" aria-hidden="true">
+    <ion-icon [name]="icono()"></ion-icon>
+  </span>
+
+  <h2 class="vacio__titulo">{{ titulo() }}</h2>
+  <p class="vacio__mensaje">{{ mensaje() }}</p>
+
+  @if (textoAccion()) {
+    <button type="button" class="boton boton--secundario" (click)="accion.emit()">
+      <span>{{ textoAccion() }}</span>
+    </button>
+  }
+</section>

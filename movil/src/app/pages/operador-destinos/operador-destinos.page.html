@@ -1,0 +1,229 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    titulo="Gestión del Operador"
+    [autenticado]="true"
+    [enLinea]="network.isOnline()"
+    [usuarioNombre]="auth.usuario()?.nombre ?? null"
+    [usuarioRol]="auth.usuario()?.rol ?? null"
+    (cerrarSesion)="cerrarSesion()"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <main class="contenedor operador">
+    <header class="operador__encabezado">
+      <div>
+        <span class="linea-superior">Panel operativo</span>
+        <h1 class="titulo-seccion">Mis <span class="cursiva cursiva--accion">Destinos</span></h1>
+      </div>
+      <a class="boton boton--principal" routerLink="/destino-form">
+        <ion-icon name="add-circle-outline"></ion-icon>
+        <span>Nuevo Destino</span>
+      </a>
+    </header>
+
+    <!-- Formulario de Salida -->
+    @if (salidaDestinoId()) {
+    <section class="tarjeta tarjeta--flotante">
+      <h2 class="tarjeta__titulo">Programar Nueva Salida</h2>
+
+      <form class="formulario" [formGroup]="salidaForm" (ngSubmit)="guardarSalida()" novalidate>
+        <div class="operador__campos-salida">
+          <div class="campo">
+            <label class="campo__etiqueta" for="op-fecha-salida">Fecha y hora de salida</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="calendar-outline" aria-hidden="true"></ion-icon>
+              <input id="op-fecha-salida" formControlName="fechaSalida" type="datetime-local" />
+            </div>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="op-fecha-cierre">Cierre de reservas</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="time-outline" aria-hidden="true"></ion-icon>
+              <input id="op-fecha-cierre" formControlName="fechaCierreReservas" type="datetime-local" />
+            </div>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="op-capacidad">Capacidad total</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="people-outline" aria-hidden="true"></ion-icon>
+              <input id="op-capacidad" formControlName="capacidadTotal" type="number" min="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="operador__acciones">
+          <button type="submit" class="boton boton--principal">
+            <ion-icon name="save-outline"></ion-icon>
+            <span>Guardar Salida</span>
+          </button>
+          <button type="button" class="boton boton--secundario" (click)="salidaDestinoId.set(null)">
+            <span>Cancelar</span>
+          </button>
+        </div>
+      </form>
+    </section>
+    }
+
+    <!-- Panel de asistencia de salida seleccionada -->
+    @if (reservasSalida(); as panel) {
+    <section class="tarjeta tarjeta--azul-claro">
+      <div class="operador__encabezado">
+        <div>
+          <h2 class="tarjeta__titulo">Asistencia de Salida</h2>
+          <p class="tarjeta__subtitulo">Fecha: {{ panel.salida.fecha_salida | date: 'medium' }}</p>
+        </div>
+        <button type="button" class="boton boton--secundario boton--compacto" (click)="reservasSalida.set(null)">
+          <span>Cerrar lista</span>
+        </button>
+      </div>
+
+      @if (panel.reservas.length === 0) {
+      <p class="operador__descripcion">No hay reservas registradas en esta salida.</p>
+      } @else {
+      <div class="operador__lista">
+        @for (r of panel.reservas; track r.id) {
+        <article class="tarjeta">
+          <div class="operador__encabezado">
+            <div>
+              <strong>{{ r.visitante_nombre }}</strong>
+              <p class="tarjeta__subtitulo">{{ r.visitante_email }} — Cupos: {{ r.cantidad_cupos }}</p>
+            </div>
+            <span
+              class="insignia"
+              [class.insignia--exito]="r.estado === 'ASISTIDA'"
+              [class.insignia--info]="r.estado === 'CONFIRMADA'"
+              [class.insignia--peligro]="r.estado === 'CANCELADA'"
+            >
+              <ion-icon
+                [name]="
+                  r.estado === 'ASISTIDA'
+                    ? 'checkmark-circle-outline'
+                    : r.estado === 'CONFIRMADA'
+                    ? 'calendar-outline'
+                    : 'close-circle-outline'
+                "
+              ></ion-icon>
+              <span>{{ r.estado }}</span>
+            </span>
+          </div>
+
+          @if (r.estado === 'CONFIRMADA' && salidaYaInicio(panel.salida)) {
+          <div>
+            <button type="button" class="boton boton--principal boton--compacto" (click)="marcarAsistencia(r)">
+              <ion-icon name="checkmark-done-outline"></ion-icon>
+              <span>Marcar Asistida</span>
+            </button>
+          </div>
+          }
+        </article>
+        }
+      </div>
+      }
+    </section>
+    }
+
+    <!-- Lista de destinos propios -->
+    @if (loading()) {
+    <div class="operador__cargando" role="status">
+      <span class="giro" aria-hidden="true"></span>
+      <span>Cargando tus destinos...</span>
+    </div>
+    } @else if (destinos().length === 0) {
+    <app-estado-vacio
+      titulo="Aún no registras destinos"
+      mensaje="Crea tu primer destino turístico de El Oro para programar salidas guiadas."
+      icono="briefcase-outline"
+      textoAccion="Crear nuevo destino"
+      formaTipo="montana"
+      formaColor="verde"
+      (accion)="irANuevoDestino()"
+    ></app-estado-vacio>
+    } @else {
+    <section class="operador__rejilla" aria-label="Listado de destinos del operador">
+      @for (d of destinos(); track d.id) {
+      <article class="tarjeta">
+        <div class="operador__etiquetas">
+          <span
+            class="insignia"
+            [class.insignia--exito]="d.estado === 'PUBLICADO'"
+            [class.insignia--aviso]="d.estado === 'EN_REVISION'"
+            [class.insignia--peligro]="d.estado === 'ARCHIVADO'"
+            [class.insignia--info]="d.estado === 'BORRADOR'"
+          >
+            <ion-icon
+              [name]="
+                d.estado === 'PUBLICADO'
+                  ? 'checkmark-circle-outline'
+                  : d.estado === 'EN_REVISION'
+                  ? 'time-outline'
+                  : d.estado === 'ARCHIVADO'
+                  ? 'archive-outline'
+                  : 'create-outline'
+              "
+            ></ion-icon>
+            <span>{{ d.estado }}</span>
+          </span>
+          <span class="insignia insignia--amarillo">
+            <ion-icon name="location-outline"></ion-icon>
+            <span>{{ d.canton }}</span>
+          </span>
+        </div>
+
+        <h2 class="tarjeta__titulo">{{ d.titulo }}</h2>
+        <p class="operador__descripcion">{{ d.descripcion }}</p>
+
+        @if (d.motivo_revision) {
+        <app-aviso-estado tipo="aviso" [mensaje]="'Motivo de revisión: ' + d.motivo_revision"></app-aviso-estado>
+        }
+
+        <div class="operador__acciones">
+          @if (auth.esPropietario(d.operador_id) && d.estado !== 'ARCHIVADO') {
+          <a class="boton boton--secundario boton--compacto" [routerLink]="['/destino-form', d.id]">
+            <ion-icon name="create-outline"></ion-icon>
+            <span>Editar</span>
+          </a>
+          <button type="button" class="boton boton--secundario boton--compacto" (click)="abrirNuevaSalida(d.id)">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>Programar salida</span>
+          </button>
+          } @if (auth.esPropietario(d.operador_id) && d.estado === 'BORRADOR') {
+          <button type="button" class="boton boton--principal boton--compacto" (click)="enviarARevision(d)">
+            <ion-icon name="paper-plane-outline"></ion-icon>
+            <span>Enviar a revisión</span>
+          </button>
+          }
+        </div>
+
+        @if (d.salidas && d.salidas.length > 0) {
+        <div class="operador__salidas">
+          @for (s of d.salidas; track s.id) {
+          <div class="operador__salida-fila">
+            <div>
+              <strong>{{ s.fecha_salida | date: 'short' }}</strong>
+              <p class="tarjeta__subtitulo">Cupos: {{ s.cupos_disponibles }} / {{ s.capacidad_total }}</p>
+            </div>
+            <button type="button" class="boton boton--secundario boton--compacto" (click)="verReservasSalida(s)">
+              <ion-icon name="people-outline"></ion-icon>
+              <span>Reservas</span>
+            </button>
+          </div>
+          }
+        </div>
+        }
+      </article>
+      }
+    </section>
+    }
+  </main>
+
+  <ion-toast
+    [isOpen]="!!toastMsg()"
+    [message]="toastMsg() || ''"
+    [color]="toastColor()"
+    [duration]="3000"
+    (didDismiss)="toastMsg.set(null)"
+  ></ion-toast>
+</ion-content>

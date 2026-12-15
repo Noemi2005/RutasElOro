@@ -1,0 +1,204 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    titulo="Moderación y Revisión"
+    [autenticado]="true"
+    [enLinea]="network.isOnline()"
+    [usuarioNombre]="auth.usuario()?.nombre ?? null"
+    [usuarioRol]="auth.usuario()?.rol ?? null"
+    (cerrarSesion)="cerrarSesion()"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <main class="contenedor revision">
+    <header class="revision__encabezado">
+      <div>
+        <span class="linea-superior">Administración</span>
+        <h1 class="titulo-seccion">Revisión y <span class="cursiva cursiva--accion">Moderación</span></h1>
+      </div>
+
+      <div class="revision__pestanas" role="tablist" aria-label="Vista de administración">
+        <button
+          type="button"
+          role="tab"
+          class="boton boton--compacto"
+          [class.boton--principal]="vista() === 'destinos'"
+          [class.boton--secundario]="vista() !== 'destinos'"
+          [attr.aria-selected]="vista() === 'destinos'"
+          (click)="vista.set('destinos')"
+        >
+          <ion-icon name="compass-outline"></ion-icon>
+          <span>Destinos ({{ destinos().length }})</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="boton boton--compacto"
+          [class.boton--principal]="vista() === 'resenas'"
+          [class.boton--secundario]="vista() !== 'resenas'"
+          [attr.aria-selected]="vista() === 'resenas'"
+          (click)="vista.set('resenas')"
+        >
+          <ion-icon name="star-outline"></ion-icon>
+          <span>Reseñas ({{ resenas().length }})</span>
+        </button>
+      </div>
+    </header>
+
+    @if (loading()) {
+    <div class="revision__cargando" role="status">
+      <span class="giro" aria-hidden="true"></span>
+      <span>Cargando registros de moderación...</span>
+    </div>
+    } @else if (vista() === 'destinos') {
+    <div>
+      <a class="boton boton--principal" routerLink="/destino-form">
+        <ion-icon name="add-circle-outline"></ion-icon>
+        <span>Nuevo Destino</span>
+      </a>
+    </div>
+
+    <section class="revision__rejilla" aria-label="Destinos para moderación">
+      @for (d of destinos(); track d.id) {
+      <article class="tarjeta">
+        <div class="revision__etiquetas">
+          <span
+            class="insignia"
+            [class.insignia--exito]="d.estado === 'PUBLICADO'"
+            [class.insignia--aviso]="d.estado === 'EN_REVISION'"
+            [class.insignia--peligro]="d.estado === 'ARCHIVADO'"
+            [class.insignia--info]="d.estado === 'BORRADOR'"
+          >
+            <ion-icon
+              [name]="
+                d.estado === 'PUBLICADO'
+                  ? 'checkmark-circle-outline'
+                  : d.estado === 'EN_REVISION'
+                  ? 'time-outline'
+                  : d.estado === 'ARCHIVADO'
+                  ? 'archive-outline'
+                  : 'create-outline'
+              "
+            ></ion-icon>
+            <span>{{ d.estado }}</span>
+          </span>
+          <span class="insignia insignia--amarillo">
+            <ion-icon name="location-outline"></ion-icon>
+            <span>{{ d.canton }}</span>
+          </span>
+        </div>
+
+        <h2 class="tarjeta__titulo">{{ d.titulo }}</h2>
+        <p class="revision__descripcion">{{ d.descripcion }}</p>
+        <p class="tarjeta__subtitulo">Operador: {{ d.operador_nombre }} ({{ d.operador_email }})</p>
+
+        @if (d.motivo_revision) {
+        <app-aviso-estado tipo="aviso" [mensaje]="'Último motivo: ' + d.motivo_revision"></app-aviso-estado>
+        }
+
+        <div class="revision__acciones">
+          <a class="boton boton--secundario boton--compacto" [routerLink]="['/destino-form', d.id]">
+            <ion-icon name="create-outline"></ion-icon>
+            <span>Modificar</span>
+          </a>
+        </div>
+
+        @if (d.estado !== 'ARCHIVADO') {
+        <div class="campo">
+          <label class="campo__etiqueta" [attr.for]="'motivo-dest-' + d.id">Motivo (para devolver o archivar)</label>
+          <div class="campo__control">
+            <input
+              [id]="'motivo-dest-' + d.id"
+              type="text"
+              placeholder="Indique el motivo de moderación"
+              [(ngModel)]="motivoPorDestino[d.id]"
+            />
+          </div>
+        </div>
+
+        <div class="revision__acciones">
+          @if (d.estado === 'EN_REVISION') {
+          <button type="button" class="boton boton--principal boton--compacto" (click)="aprobar(d)">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <span>Aprobar y Publicar</span>
+          </button>
+          <button type="button" class="boton boton--secundario boton--compacto" (click)="devolver(d)">
+            <ion-icon name="return-down-back-outline"></ion-icon>
+            <span>Devolver a Borrador</span>
+          </button>
+          }
+          <button type="button" class="boton boton--peligro boton--compacto" (click)="archivar(d)">
+            <ion-icon name="archive-outline"></ion-icon>
+            <span>Archivar</span>
+          </button>
+        </div>
+        }
+      </article>
+      }
+    </section>
+    } @else { @if (resenas().length === 0) {
+    <app-estado-vacio
+      titulo="Sin reseñas registradas"
+      mensaje="No existen reseñas enviadas todavía para moderar."
+      icono="star-outline"
+      formaTipo="estrella"
+      formaColor="amarillo"
+    ></app-estado-vacio>
+    } @else {
+    <section class="revision__rejilla" aria-label="Reseñas para moderación">
+      @for (r of resenas(); track r.id) {
+      <article class="tarjeta">
+        <div class="revision__etiquetas">
+          <span class="insignia" [class.insignia--exito]="r.visible" [class.insignia--peligro]="!r.visible">
+            <ion-icon [name]="r.visible ? 'eye-outline' : 'eye-off-outline'"></ion-icon>
+            <span>{{ r.visible ? 'VISIBLE' : 'OCULTA' }}</span>
+          </span>
+          <span class="insignia insignia--amarillo">
+            <ion-icon name="star-outline"></ion-icon>
+            <span>{{ r.calificacion }} / 5</span>
+          </span>
+        </div>
+
+        <h2 class="tarjeta__titulo">{{ r.destino_titulo }}</h2>
+        <p>{{ r.comentario }}</p>
+        <p class="tarjeta__subtitulo">Autor: {{ r.visitante_nombre }} — {{ r.created_at | date: 'short' }}</p>
+
+        @if (r.motivo_ocultamiento) {
+        <app-aviso-estado
+          tipo="peligro"
+          [mensaje]="'Motivo de ocultamiento: ' + r.motivo_ocultamiento"
+        ></app-aviso-estado>
+        } @if (r.visible) {
+        <div class="campo">
+          <label class="campo__etiqueta" [attr.for]="'motivo-res-' + r.id">Motivo para ocultar</label>
+          <div class="campo__control">
+            <input
+              [id]="'motivo-res-' + r.id"
+              type="text"
+              placeholder="Ej. Contenido inapropiado"
+              [(ngModel)]="motivoPorResena[r.id]"
+            />
+          </div>
+        </div>
+
+        <div class="revision__acciones">
+          <button type="button" class="boton boton--peligro boton--compacto" (click)="ocultarResena(r)">
+            <ion-icon name="eye-off-outline"></ion-icon>
+            <span>Ocultar Reseña</span>
+          </button>
+        </div>
+        }
+      </article>
+      }
+    </section>
+    } }
+  </main>
+
+  <ion-toast
+    [isOpen]="!!toastMsg()"
+    [message]="toastMsg() || ''"
+    [color]="toastColor()"
+    [duration]="3000"
+    (didDismiss)="toastMsg.set(null)"
+  ></ion-toast>
+</ion-content>

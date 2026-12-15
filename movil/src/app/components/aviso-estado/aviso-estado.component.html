@@ -1,0 +1,13 @@
+<div class="aviso" role="status" aria-live="polite">
+  @if (mensaje()) {
+    <div
+      class="aviso__mensaje"
+      [class.aviso__mensaje--exito]="tipo() === 'exito'"
+      [class.aviso__mensaje--info]="tipo() === 'info'"
+      [class.aviso__mensaje--aviso]="tipo() === 'aviso'"
+    >
+      <ion-icon [name]="iconoResuelto()"></ion-icon>
+      <span>{{ mensaje() }}</span>
+    </div>
+  }
+</div>

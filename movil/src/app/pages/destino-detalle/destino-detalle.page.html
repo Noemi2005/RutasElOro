@@ -1,0 +1,203 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    titulo="Detalle del Destino"
+    [autenticado]="true"
+    [enLinea]="network.isOnline()"
+    rutaVolver="/tabs/catalogo"
+    textoVolver="Catálogo"
+    (cerrarSesion)="cerrarSesion()"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <main class="contenedor detalle">
+    @if (loading()) {
+    <div class="detalle__cargando" role="status">
+      <span class="giro" aria-hidden="true"></span>
+      <span>Cargando información del destino...</span>
+    </div>
+    } @else if (destino(); as d) {
+    <div class="detalle__grid">
+      <div class="detalle__columna">
+        <article class="tarjeta detalle__principal">
+          <img class="detalle__portada" [src]="d.imagen_url" [alt]="d.titulo" />
+
+          <div class="detalle__etiquetas">
+            <span class="insignia insignia--azul">
+              <ion-icon name="compass-outline"></ion-icon>
+              <span>{{ d.categoria_nombre }}</span>
+            </span>
+            <span class="insignia insignia--amarillo">
+              <ion-icon name="location-outline"></ion-icon>
+              <span>{{ d.canton }}</span>
+            </span>
+            <span class="insignia insignia--exito">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>{{ d.estado }}</span>
+            </span>
+          </div>
+
+          <h1 class="titulo-seccion">{{ d.titulo }}</h1>
+          <p class="detalle__descripcion">{{ d.descripcion }}</p>
+
+          <div class="detalle__metadatos">
+            <p><strong>Coordenadas:</strong> {{ d.latitud }}, {{ d.longitud }}</p>
+            <p><strong>Operador:</strong> {{ d.operador_nombre }}</p>
+          </div>
+
+          <div>
+            <button type="button" class="boton boton--secundario" (click)="abrirEnMapa()">
+              <ion-icon name="map-outline"></ion-icon>
+              <span>Abrir ubicación en mapa</span>
+            </button>
+          </div>
+        </article>
+
+        @if (d.imagenes && d.imagenes.length > 1) {
+        <section class="tarjeta">
+          <h2 class="tarjeta__titulo">Galería de Fotos ({{ d.imagenes.length }})</h2>
+          <div class="detalle__galeria">
+            @for (img of d.imagenes; track $index) {
+            <img class="detalle__foto" [src]="img" [alt]="d.titulo + ' foto ' + ($index + 1)" />
+            }
+          </div>
+        </section>
+        } @if (auth.isVisitante()) {
+        <section class="tarjeta tarjeta--azul-claro">
+          <h2 class="tarjeta__titulo">Guardar en Itinerario Sin Conexión</h2>
+          <p class="detalle__descripcion">Disponible al recargar la app incluso sin red.</p>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="det-fecha-tentativa">Fecha tentativa de visita</label>
+            <div class="campo__control">
+              <ion-icon class="campo__icono" name="calendar-outline" aria-hidden="true"></ion-icon>
+              <input id="det-fecha-tentativa" type="date" [(ngModel)]="fechaTentativa" />
+            </div>
+          </div>
+
+          <button type="button" class="boton boton--principal boton--bloque" (click)="guardarEnItinerario()">
+            <ion-icon name="bookmark-outline"></ion-icon>
+            <span>Guardar en mi itinerario</span>
+          </button>
+        </section>
+        }
+      </div>
+
+      <div class="detalle__columna">
+        <section class="tarjeta">
+          <h2 class="tarjeta__titulo">Próximas Salidas</h2>
+          <p class="tarjeta__subtitulo">Disponibilidad verificada en línea</p>
+
+          @if (!network.isOnline()) {
+          <app-aviso-estado
+            tipo="aviso"
+            mensaje="Sin conexión: las nuevas reservas requieren acceso al servidor."
+          ></app-aviso-estado>
+          } @if (!d.salidas || d.salidas.length === 0) {
+          <app-estado-vacio
+            titulo="Sin salidas próximas"
+            mensaje="No hay salidas programadas actualmente para este destino."
+            icono="calendar-outline"
+            formaTipo="ruta"
+            formaColor="amarillo"
+          ></app-estado-vacio>
+          } @else {
+          <div class="detalle__lista">
+            @for (salida of d.salidas; track salida.id) {
+            <article class="tarjeta">
+              <div class="detalle__salida-encabezado">
+                <span class="insignia insignia--info">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <span>{{ salida.fecha_salida | date: 'medium' }}</span>
+                </span>
+                <span
+                  class="insignia"
+                  [class.insignia--exito]="salida.cupos_disponibles > 0"
+                  [class.insignia--peligro]="salida.cupos_disponibles === 0"
+                >
+                  <ion-icon
+                    [name]="salida.cupos_disponibles > 0 ? 'people-outline' : 'close-circle-outline'"
+                  ></ion-icon>
+                  <span>
+                    {{ salida.cupos_disponibles > 0 ? 'Cupos: ' + salida.cupos_disponibles + ' / ' +
+                    salida.capacidad_total : 'Agotado (0 cupos)' }}
+                  </span>
+                </span>
+              </div>
+
+              <p class="detalle__descripcion">Cierre de reservas: {{ salida.fecha_cierre_reservas | date: 'short' }}</p>
+
+              @if (auth.isVisitante() && salida.cupos_disponibles > 0) {
+              <div class="detalle__reserva-form">
+                <div class="campo">
+                  <label class="campo__etiqueta" [attr.for]="'cupos-' + salida.id">Cupos a reservar</label>
+                  <div class="campo__control">
+                    <ion-icon class="campo__icono" name="people-outline" aria-hidden="true"></ion-icon>
+                    <input
+                      [id]="'cupos-' + salida.id"
+                      type="text"
+                      inputmode="numeric"
+                      pattern="[0-9]*"
+                      [(ngModel)]="cuposPorSalida[salida.id]"
+                      (input)="limpiarCupos(salida.id, $event)"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  class="boton boton--principal boton--bloque"
+                  [disabled]="reservandoId() === salida.id || !network.isOnline()"
+                  (click)="reservar(salida)"
+                >
+                  @if (reservandoId() === salida.id) {
+                  <span class="giro" aria-hidden="true"></span>
+                  <span>Reservando...</span>
+                  } @else {
+                  <ion-icon name="checkmark-circle-outline"></ion-icon>
+                  <span>Reservar ahora</span>
+                  }
+                </button>
+              </div>
+              }
+            </article>
+            }
+          </div>
+          }
+        </section>
+
+        <section class="tarjeta">
+          <h2 class="tarjeta__titulo">Reseñas Visibles</h2>
+          @if (!d.resenas || d.resenas.length === 0) {
+          <p class="detalle__descripcion">Aún no hay reseñas visibles para este destino.</p>
+          } @else {
+          <div class="detalle__lista">
+            @for (resena of d.resenas; track resena.id) {
+            <article class="tarjeta">
+              <div class="detalle__salida-encabezado">
+                <strong>{{ resena.visitante_nombre }}</strong>
+                <span class="insignia insignia--amarillo">
+                  <ion-icon name="star-outline"></ion-icon>
+                  <span>{{ resena.calificacion }} / 5</span>
+                </span>
+              </div>
+              <p>{{ resena.comentario }}</p>
+              <span class="tarjeta__subtitulo">{{ resena.created_at | date: 'short' }}</span>
+            </article>
+            }
+          </div>
+          }
+        </section>
+      </div>
+    </div>
+    }
+  </main>
+
+  <ion-toast
+    [isOpen]="!!toastMsg()"
+    [message]="toastMsg() || ''"
+    [color]="toastColor()"
+    [duration]="3200"
+    (didDismiss)="toastMsg.set(null)"
+  ></ion-toast>
+</ion-content>

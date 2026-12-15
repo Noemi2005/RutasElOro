@@ -1,0 +1,101 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    titulo="Mi Itinerario"
+    [autenticado]="true"
+    [enLinea]="network.isOnline()"
+    (cerrarSesion)="cerrarSesion()"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <main class="contenedor itinerario">
+    <header class="itinerario__encabezado">
+      <div>
+        <span class="linea-superior">Respaldo sin conexión</span>
+        <h1 class="titulo-seccion">Itinerario <span class="cursiva cursiva--accion">Personal</span></h1>
+      </div>
+
+      @if (itinerario.lastUpdated()) {
+      <span class="insignia insignia--info">
+        <ion-icon name="time-outline"></ion-icon>
+        <span>Actualizado: {{ itinerario.lastUpdated() | date: 'medium' }}</span>
+      </span>
+      }
+    </header>
+
+    @if (itinerario.items().length === 0) {
+    <app-estado-vacio
+      titulo="Tu itinerario está vacío"
+      mensaje="Explora el catálogo y guarda destinos para consultarlos incluso sin conexión."
+      icono="bookmark-outline"
+      textoAccion="Explorar catálogo"
+      formaTipo="montana"
+      formaColor="verde"
+      (accion)="irACatalogo()"
+    ></app-estado-vacio>
+    } @else {
+    <section class="itinerario__rejilla" aria-label="Destinos guardados en el itinerario">
+      @for (item of itinerario.items(); track item.destinoId) {
+      <article class="tarjeta">
+        <div class="itinerario__etiquetas">
+          <span class="insignia insignia--azul">
+            <ion-icon name="compass-outline"></ion-icon>
+            <span>Orden #{{ item.ordenVisita }}</span>
+          </span>
+          <span class="insignia insignia--amarillo">
+            <ion-icon name="location-outline"></ion-icon>
+            <span>{{ item.canton }}</span>
+          </span>
+          <span class="insignia insignia--verde">
+            <ion-icon name="sparkles-outline"></ion-icon>
+            <span>{{ item.categoriaNombre }}</span>
+          </span>
+        </div>
+
+        <h2 class="tarjeta__titulo">{{ item.titulo }}</h2>
+        <p class="tarjeta__subtitulo">Guardado el: {{ item.updatedAt | date: 'short' }}</p>
+
+        <div class="campo">
+          <label class="campo__etiqueta" [attr.for]="'fecha-' + item.destinoId">Fecha tentativa</label>
+          <div class="campo__control">
+            <ion-icon class="campo__icono" name="calendar-outline" aria-hidden="true"></ion-icon>
+            <input [id]="'fecha-' + item.destinoId" type="date" [(ngModel)]="item.fechaTentativa" />
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" [attr.for]="'orden-' + item.destinoId">Orden de visita</label>
+          <div class="campo__control">
+            <ion-icon class="campo__icono" name="compass-outline" aria-hidden="true"></ion-icon>
+            <input [id]="'orden-' + item.destinoId" type="number" min="1" [(ngModel)]="item.ordenVisita" />
+          </div>
+        </div>
+
+        <div class="itinerario__acciones">
+          <button type="button" class="boton boton--principal boton--compacto" (click)="guardarCambios(item)">
+            <ion-icon name="save-outline"></ion-icon>
+            <span>Guardar orden</span>
+          </button>
+          <button type="button" class="boton boton--secundario boton--compacto" (click)="abrirMapa(item)">
+            <ion-icon name="map-outline"></ion-icon>
+            <span>Mapa</span>
+          </button>
+          <button type="button" class="boton boton--peligro boton--compacto" (click)="eliminar(item.destinoId)">
+            <ion-icon name="trash-outline"></ion-icon>
+            <span>Quitar</span>
+          </button>
+        </div>
+      </article>
+      }
+    </section>
+    }
+  </main>
+
+  <ion-toast
+    [isOpen]="!!toastMsg()"
+    [message]="toastMsg() || ''"
+    color="success"
+    [duration]="2500"
+    (didDismiss)="toastMsg.set(null)"
+  ></ion-toast>
+</ion-content>

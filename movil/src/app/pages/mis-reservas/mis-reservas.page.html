@@ -1,0 +1,236 @@
+<ion-header class="ion-no-border">
+  <app-barra-navegacion
+    titulo="Mis Reservas"
+    [autenticado]="true"
+    [enLinea]="network.isOnline()"
+    (cerrarSesion)="cerrarSesion()"
+  ></app-barra-navegacion>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <main class="contenedor reservas">
+    <header>
+      <span class="linea-superior">Salidas y opiniones</span>
+      <h1 class="titulo-seccion">Reservas y <span class="cursiva cursiva--accion">Reseñas</span></h1>
+    </header>
+
+    <!-- Cola persistente de reseñas offline -->
+    @if (resenaService.cola().length > 0) {
+    <section class="tarjeta tarjeta--azul-claro">
+      <div class="reservas__cola-encabezado">
+        <div>
+          <h2 class="tarjeta__titulo">Cola de Reseñas (Sincronización Offline)</h2>
+          <p class="tarjeta__subtitulo">Persiste al recargar la aplicación</p>
+        </div>
+
+        <div class="reservas__acciones">
+          <button type="button" class="boton boton--principal boton--compacto" (click)="reintentarCola()">
+            <ion-icon name="refresh-outline"></ion-icon>
+            <span>Reintentar pendientes</span>
+          </button>
+          <button
+            type="button"
+            class="boton boton--secundario boton--compacto"
+            (click)="resenaService.limpiarSincronizadas()"
+          >
+            <ion-icon name="trash-outline"></ion-icon>
+            <span>Limpiar sincronizadas</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="reservas__rejilla">
+        @for (item of resenaService.cola(); track item.idempotencyKey) {
+        <article class="tarjeta">
+          <div class="reservas__etiquetas">
+            <span
+              class="insignia"
+              [class.insignia--exito]="item.estado === 'SINCRONIZADA'"
+              [class.insignia--aviso]="item.estado === 'PENDIENTE'"
+              [class.insignia--peligro]="item.estado === 'REQUIERE_CORRECCION'"
+            >
+              <ion-icon
+                [name]="
+                  item.estado === 'SINCRONIZADA'
+                    ? 'checkmark-circle-outline'
+                    : item.estado === 'PENDIENTE'
+                    ? 'time-outline'
+                    : 'alert-circle-outline'
+                "
+              ></ion-icon>
+              <span>{{ item.estado }}</span>
+            </span>
+            <span class="tarjeta__subtitulo">ID: {{ item.idempotencyKey }}</span>
+          </div>
+
+          <h3 class="tarjeta__titulo">{{ item.destinoTitulo }} ({{ item.calificacion }}/5)</h3>
+          <p>{{ item.comentario }}</p>
+
+          @if (item.motivoError) {
+          <app-aviso-estado tipo="peligro" [mensaje]="'Motivo: ' + item.motivoError"></app-aviso-estado>
+          }
+
+          <div class="reservas__acciones">
+            @if (item.estado === 'PENDIENTE') {
+            <button type="button" class="boton boton--principal boton--compacto" (click)="reintentarItem(item)">
+              <ion-icon name="send-outline"></ion-icon>
+              <span>Reenviar ahora</span>
+            </button>
+            } @if (item.estado === 'REQUIERE_CORRECCION') {
+            <button type="button" class="boton boton--secundario boton--compacto" (click)="corregirPendiente(item)">
+              <ion-icon name="create-outline"></ion-icon>
+              <span>Corregir y reenviar</span>
+            </button>
+            }
+          </div>
+        </article>
+        }
+      </div>
+    </section>
+    }
+
+    <!-- Formulario de reseña -->
+    @if (selectedReserva(); as sel) {
+    <section class="tarjeta tarjeta--flotante">
+      <div>
+        <h2 class="tarjeta__titulo">{{ editingResenaId() ? 'Editar Reseña (En línea)' : 'Escribir Reseña' }}</h2>
+        <p class="tarjeta__subtitulo">{{ sel.destino_titulo }}</p>
+      </div>
+
+      <form class="formulario" [formGroup]="resenaForm" (ngSubmit)="enviarResena()" novalidate>
+        <div class="campo">
+          <label class="campo__etiqueta" for="resena-calificacion">Calificación (1 a 5)</label>
+          <div class="campo__control">
+            <ion-icon class="campo__icono" name="star-outline" aria-hidden="true"></ion-icon>
+            <select id="resena-calificacion" formControlName="calificacion">
+              <option [ngValue]="5">5 - Excelente</option>
+              <option [ngValue]="4">4 - Muy bueno</option>
+              <option [ngValue]="3">3 - Bueno</option>
+              <option [ngValue]="2">2 - Regular</option>
+              <option [ngValue]="1">1 - Deficiente</option>
+            </select>
+          </div>
+        </div>
+
+        <div
+          class="campo"
+          [class.campo--error]="resenaForm.controls.comentario.touched && resenaForm.controls.comentario.invalid"
+        >
+          <label class="campo__etiqueta" for="resena-comentario">Tu experiencia</label>
+          <div class="campo__control">
+            <textarea
+              id="resena-comentario"
+              formControlName="comentario"
+              rows="3"
+              placeholder="Comparte tu opinión sobre esta salida..."
+            ></textarea>
+          </div>
+          @if (resenaForm.controls.comentario.touched && resenaForm.controls.comentario.invalid) {
+          <span class="campo__error">Escribe al menos 5 caracteres sobre tu experiencia.</span>
+          }
+        </div>
+
+        <div class="reservas__acciones">
+          <button type="submit" class="boton boton--principal">
+            <ion-icon name="send-outline"></ion-icon>
+            <span>{{ network.isOnline() ? 'Enviar reseña' : 'Guardar en cola offline' }}</span>
+          </button>
+          <button type="button" class="boton boton--secundario" (click)="cerrarFormulario()">
+            <span>Cancelar</span>
+          </button>
+        </div>
+      </form>
+    </section>
+    }
+
+    <!-- Listado de reservas -->
+    @if (loading()) {
+    <div class="reservas__cargando" role="status">
+      <span class="giro" aria-hidden="true"></span>
+      <span>Cargando tus reservas...</span>
+    </div>
+    } @else if (reservas().length === 0) {
+    <app-estado-vacio
+      titulo="Aún no tienes reservas"
+      mensaje="Explora las rutas disponibles en la provincia de El Oro para reservar tu próxima salida."
+      icono="calendar-outline"
+      textoAccion="Ir al catálogo"
+      formaTipo="sol"
+      formaColor="amarillo"
+      (accion)="irACatalogo()"
+    ></app-estado-vacio>
+    } @else {
+    <section class="reservas__rejilla" aria-label="Mis reservas">
+      @for (reserva of reservas(); track reserva.id) {
+      <article class="tarjeta">
+        <div class="reservas__etiquetas">
+          <span
+            class="insignia"
+            [class.insignia--info]="reserva.estado === 'CONFIRMADA'"
+            [class.insignia--exito]="reserva.estado === 'ASISTIDA'"
+            [class.insignia--peligro]="reserva.estado === 'CANCELADA'"
+          >
+            <ion-icon
+              [name]="
+                reserva.estado === 'ASISTIDA'
+                  ? 'checkmark-circle-outline'
+                  : reserva.estado === 'CONFIRMADA'
+                  ? 'calendar-outline'
+                  : 'close-circle-outline'
+              "
+            ></ion-icon>
+            <span>{{ reserva.estado }}</span>
+          </span>
+          <span class="insignia insignia--amarillo">
+            <ion-icon name="location-outline"></ion-icon>
+            <span>{{ reserva.destino_canton }}</span>
+          </span>
+        </div>
+
+        <h2 class="tarjeta__titulo">{{ reserva.destino_titulo }}</h2>
+        <div class="reservas__detalles">
+          <p><strong>Salida:</strong> {{ reserva.fecha_salida | date: 'medium' }}</p>
+          <p><strong>Cupos reservados:</strong> {{ reserva.cantidad_cupos }}</p>
+          <p><strong>Cierre de cancelaciones:</strong> {{ reserva.fecha_cierre_reservas | date: 'short' }}</p>
+        </div>
+
+        <div class="reservas__acciones">
+          @if (puedeCancelar(reserva)) {
+          <button type="button" class="boton boton--peligro boton--compacto" (click)="cancelar(reserva)">
+            <ion-icon name="close-circle-outline"></ion-icon>
+            <span>Cancelar reserva</span>
+          </button>
+          } @if (reserva.estado === 'ASISTIDA' && !reserva.resena_id) {
+          <button type="button" class="boton boton--principal boton--compacto" (click)="abrirFormularioResena(reserva)">
+            <ion-icon name="create-outline"></ion-icon>
+            <span>Escribir reseña</span>
+          </button>
+          } @if (reserva.estado === 'ASISTIDA' && reserva.resena_id && reserva.resena_visible !== false) {
+          <button
+            type="button"
+            class="boton boton--secundario boton--compacto"
+            (click)="abrirFormularioResena(reserva)"
+          >
+            <ion-icon name="create-outline"></ion-icon>
+            <span>Editar reseña ({{ reserva.resena_calificacion }}/5)</span>
+          </button>
+          }
+        </div>
+      </article>
+      }
+    </section>
+    }
+  </main>
+
+  <ion-toast
+    [isOpen]="!!toastMsg()"
+    [message]="toastMsg() || ''"
+    [color]="toastColor()"
+    [duration]="3200"
+    (didDismiss)="toastMsg.set(null)"
+  ></ion-toast>
+</ion-content>
