@@ -95,7 +95,20 @@ ionic serve
 | Entorno | `apiUrl` | Nota |
 |---|---|---|
 | Desarrollo local (`ionic serve` / `npm start`) | `http://localhost:3000/api` | `environment.ts` |
-| Producción Web (Render) | Configurable en `environment.prod.ts` | Build estático en `movil/www/` (`npm run build`) |
+| Producción Web (Render) | `https://rutas-el-oro-api.onrender.com/api` | `environment.prod.ts` · build en `movil/www/` |
+
+#### 3.2 Despliegue en Render
+
+Dos servicios apuntando al mismo repositorio `Noemi2005/RutasElOro`:
+
+| Servicio | Tipo | Root Directory | Build Command | Start / Publish | Variables |
+|---|---|---|---|---|---|
+| `rutas-el-oro-api` | Web Service (Node) | `backend` | `npm install` | `npm start` | `DATABASE_URL`, `JWT_SECRET` |
+| `rutas-el-oro-web` | Static Site | `movil` | `npm install && npm run build` | `www` | — |
+
+- **API:** al arrancar, `db/ensure-ready.js` crea las tablas y ejecuta el seed solo si la base está vacía, así que la primera conexión a la base de Render deja los datos semilla listos. Requiere `DATABASE_URL` con la *External Database URL* del PostgreSQL de Render y `JWT_SECRET`.
+- **Web:** el `Publish Directory` es `movil/www` (relativo a la raíz del repo) y necesita una regla de **Rewrite** `/*` → `/index.html` para que las rutas de Angular (`/login`, `/tabs/...`) funcionen al recargar.
+- Producción usa `environment.prod.ts`; el build local de desarrollo no se ve afectado.
 
 ---
 
