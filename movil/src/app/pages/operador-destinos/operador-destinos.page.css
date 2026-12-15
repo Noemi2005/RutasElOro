@@ -22,6 +22,50 @@
   gap: var(--espacio-4);
 }
 
+/* El formulario de salida se muestra en su propio visor, sin empujar ni tapar la lista */
+ion-modal.programar-salida-modal {
+  --width: min(620px, 100%);
+  --height: 100%;
+  --border-radius: 0;
+  --background: var(--color-fondo);
+}
+
+.programar-salida-modal__cabecera {
+  background: var(--color-fondo);
+}
+
+.programar-salida-modal__barra {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  padding: calc(var(--espacio-5) + env(safe-area-inset-top, 0px)) var(--margen-pantalla) var(--espacio-4);
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+.programar-salida-modal__cerrar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--color-borde-campo);
+  border-radius: 50%;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+ion-modal.programar-salida-modal ion-content {
+  --padding-bottom: calc(var(--espacio-6) + env(safe-area-inset-bottom, 0px));
+}
+
+.programar-salida-modal ion-content .formulario {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
 .operador__rejilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));

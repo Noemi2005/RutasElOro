@@ -22,51 +22,6 @@
       </a>
     </header>
 
-    <!-- Formulario de Salida -->
-    @if (salidaDestinoId()) {
-    <section class="tarjeta tarjeta--flotante">
-      <h2 class="tarjeta__titulo">Programar Nueva Salida</h2>
-
-      <form class="formulario" [formGroup]="salidaForm" (ngSubmit)="guardarSalida()" novalidate>
-        <div class="operador__campos-salida">
-          <div class="campo">
-            <label class="campo__etiqueta" for="op-fecha-salida">Fecha y hora de salida</label>
-            <div class="campo__control">
-              <ion-icon class="campo__icono" name="calendar-outline" aria-hidden="true"></ion-icon>
-              <input id="op-fecha-salida" formControlName="fechaSalida" type="datetime-local" />
-            </div>
-          </div>
-
-          <div class="campo">
-            <label class="campo__etiqueta" for="op-fecha-cierre">Cierre de reservas</label>
-            <div class="campo__control">
-              <ion-icon class="campo__icono" name="time-outline" aria-hidden="true"></ion-icon>
-              <input id="op-fecha-cierre" formControlName="fechaCierreReservas" type="datetime-local" />
-            </div>
-          </div>
-
-          <div class="campo">
-            <label class="campo__etiqueta" for="op-capacidad">Capacidad total</label>
-            <div class="campo__control">
-              <ion-icon class="campo__icono" name="people-outline" aria-hidden="true"></ion-icon>
-              <input id="op-capacidad" formControlName="capacidadTotal" type="number" min="1" />
-            </div>
-          </div>
-        </div>
-
-        <div class="operador__acciones">
-          <button type="submit" class="boton boton--principal">
-            <ion-icon name="save-outline"></ion-icon>
-            <span>Guardar Salida</span>
-          </button>
-          <button type="button" class="boton boton--secundario" (click)="salidaDestinoId.set(null)">
-            <span>Cancelar</span>
-          </button>
-        </div>
-      </form>
-    </section>
-    }
-
     <!-- Panel de asistencia de salida seleccionada -->
     @if (reservasSalida(); as panel) {
     <section class="tarjeta tarjeta--azul-claro">
@@ -218,6 +173,70 @@
     </section>
     }
   </main>
+
+  <ion-modal class="programar-salida-modal" [isOpen]="!!salidaDestinoId()" (didDismiss)="cerrarNuevaSalida()">
+    <ng-template>
+      <ion-header class="ion-no-border programar-salida-modal__cabecera">
+        <div class="programar-salida-modal__barra">
+          <div>
+            <span class="linea-superior">Panel operativo</span>
+            <h2 class="titulo-seccion">Programar <span class="cursiva cursiva--accion">Salida</span></h2>
+            @if (salidaDestinoTitulo()) {
+            <p class="tarjeta__subtitulo">{{ salidaDestinoTitulo() }}</p>
+            }
+          </div>
+          <button
+            type="button"
+            class="programar-salida-modal__cerrar"
+            (click)="cerrarNuevaSalida()"
+            aria-label="Cerrar formulario de salida"
+          >
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <form class="formulario" [formGroup]="salidaForm" (ngSubmit)="guardarSalida()" novalidate>
+          <div class="operador__campos-salida">
+            <div class="campo">
+              <label class="campo__etiqueta" for="op-fecha-salida">Fecha y hora de salida</label>
+              <div class="campo__control">
+                <ion-icon class="campo__icono" name="calendar-outline" aria-hidden="true"></ion-icon>
+                <input id="op-fecha-salida" formControlName="fechaSalida" type="datetime-local" />
+              </div>
+            </div>
+
+            <div class="campo">
+              <label class="campo__etiqueta" for="op-fecha-cierre">Cierre de reservas</label>
+              <div class="campo__control">
+                <ion-icon class="campo__icono" name="time-outline" aria-hidden="true"></ion-icon>
+                <input id="op-fecha-cierre" formControlName="fechaCierreReservas" type="datetime-local" />
+              </div>
+            </div>
+
+            <div class="campo">
+              <label class="campo__etiqueta" for="op-capacidad">Capacidad total</label>
+              <div class="campo__control">
+                <ion-icon class="campo__icono" name="people-outline" aria-hidden="true"></ion-icon>
+                <input id="op-capacidad" formControlName="capacidadTotal" type="number" min="1" />
+              </div>
+            </div>
+          </div>
+
+          <div class="operador__acciones">
+            <button type="submit" class="boton boton--principal">
+              <ion-icon name="save-outline"></ion-icon>
+              <span>Guardar Salida</span>
+            </button>
+            <button type="button" class="boton boton--secundario" (click)="cerrarNuevaSalida()">
+              <span>Cancelar</span>
+            </button>
+          </div>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 
   <ion-toast
     [isOpen]="!!toastMsg()"

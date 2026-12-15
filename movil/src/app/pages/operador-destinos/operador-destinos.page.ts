@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
 import type { OnInit } from '@angular/core';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonContent, IonHeader, IonIcon, IonToast } from '@ionic/angular';
+import { IonContent, IonHeader, IonIcon, IonModal, IonToast } from '@ionic/angular';
 
 import { AvisoEstadoComponent } from '../../components/aviso-estado/aviso-estado.component';
 import { BarraNavegacionComponent } from '../../components/barra-navegacion/barra-navegacion.component';
@@ -27,6 +27,7 @@ import { ReservaService } from '../../services/reserva.service';
     IonHeader,
     IonContent,
     IonIcon,
+    IonModal,
     IonToast,
     BarraNavegacionComponent,
     AvisoEstadoComponent,
@@ -47,6 +48,9 @@ export class OperadorDestinosPage implements OnInit {
   readonly showDestinoForm = signal(false);
   readonly editingDestinoId = signal<string | null>(null);
   readonly salidaDestinoId = signal<string | null>(null);
+  readonly salidaDestinoTitulo = computed(
+    () => this.destinos().find((d) => d.id === this.salidaDestinoId())?.titulo ?? '',
+  );
   readonly reservasSalida = signal<{ salida: Salida; reservas: Reserva[] } | null>(null);
   readonly toastMsg = signal<string | null>(null);
   readonly toastColor = signal<'success' | 'danger'>('success');
@@ -153,6 +157,10 @@ export class OperadorDestinosPage implements OnInit {
     });
   }
 
+  cerrarNuevaSalida(): void {
+    this.salidaDestinoId.set(null);
+  }
+
   async guardarSalida(): Promise<void> {
     if (this.salidaForm.invalid || !this.salidaDestinoId()) {
       this.salidaForm.markAllAsTouched();
@@ -166,7 +174,7 @@ export class OperadorDestinosPage implements OnInit {
         capacidadTotal: Number(raw.capacidadTotal),
       });
       this.mostrarToast('Salida programada correctamente.', 'success');
-      this.salidaDestinoId.set(null);
+      this.cerrarNuevaSalida();
       await this.cargarDatos();
     } catch (err: unknown) {
       const apiErr = err as { error?: { error?: string } };
