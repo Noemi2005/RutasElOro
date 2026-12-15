@@ -1,5 +1,6 @@
 -- Esquema de base de datos: Rutas de El Oro
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+-- gen_random_uuid() es nativo desde PostgreSQL 13, no requiere pgcrypto.
+-- (En Render el usuario de la base no siempre puede crear extensiones.)
 
 CREATE TABLE IF NOT EXISTS usuarios (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -1,8 +1,15 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
+const connectionString = process.env.DATABASE_URL || '';
+const esLocal =
+  connectionString.includes('localhost') ||
+  connectionString.includes('127.0.0.1') ||
+  connectionString.includes('sslmode=disable');
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString,
+  ...(esLocal ? {} : { ssl: { rejectUnauthorized: false } }),
 });
 
 pool.on('error', (err) => {

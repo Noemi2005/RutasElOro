@@ -18,6 +18,15 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.get('/', (_req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'rutas-el-oro-api',
+    health: '/api/health',
+    docs: '/api-docs',
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'rutas-el-oro-api' });
 });

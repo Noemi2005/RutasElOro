@@ -62,25 +62,32 @@
 
 @media (max-width: 900px) {
   .acceso {
-    padding-top: var(--espacio-4);
-    padding-bottom: var(--espacio-12);
+    padding-top: var(--espacio-2);
+    /* Deja aire real al final y respeta el área segura del móvil (notch/gestos) */
+    padding-bottom: calc(var(--espacio-6) + env(safe-area-inset-bottom, 0px));
   }
 
   .acceso__grid {
     grid-template-columns: 1fr;
-    gap: var(--espacio-6);
+    gap: 0;
   }
 
   .acceso__tarjeta {
-    padding: var(--espacio-6);
+    padding: var(--espacio-4);
     gap: var(--espacio-4);
   }
 
   .acceso__tarjeta .formulario {
-    gap: var(--espacio-4);
+    gap: var(--espacio-3);
   }
 
+  /*
+   * En móvil la tarjeta promocional va debajo del formulario y empujaba el
+   * contenido fuera de la pantalla, por eso el login se veía incompleto.
+   * El enlace a la portada ya está en la barra superior ("Rutas"), así que
+   * aquí se oculta y el formulario completo cabe sin scroll.
+   */
   .acceso__lateral {
-    padding: var(--espacio-2) 0 0;
+    display: none;
   }
 }
