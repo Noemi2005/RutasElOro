@@ -7,6 +7,7 @@ import { IonContent, IonHeader, IonIcon, IonToast } from '@ionic/angular';
 
 import { BarraNavegacionComponent } from '../../components/barra-navegacion/barra-navegacion.component';
 import { EstadoVacioComponent } from '../../components/estado-vacio/estado-vacio.component';
+import { MapaVisorComponent } from '../../components/mapa-visor/mapa-visor.component';
 import type { ItinerarioItem } from '../../models/itinerario.model';
 import { AuthService } from '../../services/auth.service';
 import { ItinerarioService } from '../../services/itinerario.service';
@@ -26,6 +27,7 @@ import { NetworkService } from '../../services/network.service';
     IonToast,
     BarraNavegacionComponent,
     EstadoVacioComponent,
+    MapaVisorComponent,
   ],
 })
 export class ItinerarioPage implements OnInit {
@@ -34,6 +36,7 @@ export class ItinerarioPage implements OnInit {
   readonly itinerario = inject(ItinerarioService);
   readonly network = inject(NetworkService);
   readonly toastMsg = signal<string | null>(null);
+  readonly mapaItem = signal<ItinerarioItem | null>(null);
 
   async ngOnInit(): Promise<void> {
     await this.itinerario.load();
@@ -50,8 +53,11 @@ export class ItinerarioPage implements OnInit {
   }
 
   abrirMapa(item: ItinerarioItem): void {
-    const url = `https://www.openstreetmap.org/?mlat=${item.latitud}&mlon=${item.longitud}#map=14/${item.latitud}/${item.longitud}`;
-    window.open(url, '_blank', 'noopener');
+    this.mapaItem.set(item);
+  }
+
+  cerrarMapa(): void {
+    this.mapaItem.set(null);
   }
 
   async irACatalogo(): Promise<void> {

@@ -248,6 +248,14 @@
         }
       </ng-template>
     </ion-modal>
+
+    <app-mapa-visor
+      [abierto]="mapaAbierto()"
+      [titulo]="d.titulo"
+      [latitud]="d.latitud"
+      [longitud]="d.longitud"
+      (cerrado)="cerrarMapa()"
+    ></app-mapa-visor>
     }
   </main>
 

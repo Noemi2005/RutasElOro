@@ -1,0 +1,43 @@
+<ion-modal class="mapa-visor" [isOpen]="abierto()" (didDismiss)="cerrar()">
+  <ng-template>
+    @if (abierto()) {
+      <div class="mapa-visor__contenido">
+        <header class="mapa-visor__cabecera">
+          <div class="mapa-visor__titulos">
+            <span class="linea-superior">Ubicación en el mapa</span>
+            <h2 class="mapa-visor__titulo">{{ titulo() || 'Destino' }}</h2>
+            @if (coordenadas()) {
+              <p class="mapa-visor__coordenadas">Coordenadas: {{ coordenadas() }}</p>
+            }
+          </div>
+          <button type="button" class="mapa-visor__cerrar" (click)="cerrar()" aria-label="Cerrar mapa">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </header>
+
+        @if (!network.isOnline()) {
+          <div class="mapa-visor__aviso" role="status">
+            <ion-icon name="cloud-offline-outline"></ion-icon>
+            <p>Sin conexión: el mapa necesita internet para cargar.</p>
+            @if (coordenadas()) {
+              <p class="mapa-visor__coordenadas">Coordenadas: {{ coordenadas() }}</p>
+            }
+          </div>
+        } @else if (mapaUrlSegura(); as url) {
+          <iframe
+            class="mapa-visor__iframe"
+            [src]="url"
+            [title]="'Mapa de ' + (titulo() || 'la ubicación')"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        } @else {
+          <div class="mapa-visor__aviso" role="status">
+            <ion-icon name="location-outline"></ion-icon>
+            <p>Este destino no tiene coordenadas registradas.</p>
+          </div>
+        }
+      </div>
+    }
+  </ng-template>
+</ion-modal>

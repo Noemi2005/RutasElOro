@@ -8,6 +8,7 @@ import { IonContent, IonHeader, IonIcon, IonModal, IonToast } from '@ionic/angul
 import { AvisoEstadoComponent } from '../../components/aviso-estado/aviso-estado.component';
 import { BarraNavegacionComponent } from '../../components/barra-navegacion/barra-navegacion.component';
 import { EstadoVacioComponent } from '../../components/estado-vacio/estado-vacio.component';
+import { MapaVisorComponent } from '../../components/mapa-visor/mapa-visor.component';
 import type { Destino, Salida } from '../../models/destino.model';
 import { AuthService } from '../../services/auth.service';
 import { DestinoService } from '../../services/destino.service';
@@ -31,6 +32,7 @@ import { ReservaService } from '../../services/reserva.service';
     BarraNavegacionComponent,
     AvisoEstadoComponent,
     EstadoVacioComponent,
+    MapaVisorComponent,
   ],
 })
 export class DestinoDetallePage implements OnInit {
@@ -46,6 +48,7 @@ export class DestinoDetallePage implements OnInit {
   readonly loading = signal(false);
   readonly reservandoId = signal<string | null>(null);
   readonly fotoActiva = signal<number | null>(null);
+  readonly mapaAbierto = signal(false);
   readonly imagenes = computed(() => this.destino()?.imagenes ?? []);
   readonly fotoUrl = computed(() => {
     const index = this.fotoActiva();
@@ -107,10 +110,12 @@ export class DestinoDetallePage implements OnInit {
   }
 
   abrirEnMapa(): void {
-    const d = this.destino();
-    if (!d) return;
-    const url = `https://www.openstreetmap.org/?mlat=${d.latitud}&mlon=${d.longitud}#map=14/${d.latitud}/${d.longitud}`;
-    window.open(url, '_blank', 'noopener');
+    if (!this.destino()) return;
+    this.mapaAbierto.set(true);
+  }
+
+  cerrarMapa(): void {
+    this.mapaAbierto.set(false);
   }
 
   async guardarEnItinerario(): Promise<void> {

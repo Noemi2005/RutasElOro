@@ -91,6 +91,14 @@
     }
   </main>
 
+  <app-mapa-visor
+    [abierto]="!!mapaItem()"
+    [titulo]="mapaItem()?.titulo ?? ''"
+    [latitud]="mapaItem()?.latitud ?? null"
+    [longitud]="mapaItem()?.longitud ?? null"
+    (cerrado)="cerrarMapa()"
+  ></app-mapa-visor>
+
   <ion-toast
     [isOpen]="!!toastMsg()"
     [message]="toastMsg() || ''"
