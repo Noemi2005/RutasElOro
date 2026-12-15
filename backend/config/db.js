@@ -9,6 +9,8 @@ const esLocal =
 
 const pool = new Pool({
   connectionString,
+  connectionTimeoutMillis: 10000,
+  idleTimeoutMillis: 30000,
   ...(esLocal ? {} : { ssl: { rejectUnauthorized: false } }),
 });
 
