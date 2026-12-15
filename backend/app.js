@@ -31,6 +31,20 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'rutas-el-oro-api' });
 });
 
+// Diagnóstico de la conexión a PostgreSQL (útil en Render para ver el motivo real)
+app.get('/api/health/db', async (_req, res) => {
+  try {
+    const { rows } = await require('./config/db').query('SELECT COUNT(*)::int AS total FROM usuarios');
+    res.json({ status: 'ok', usuarios: rows[0].total });
+  } catch (err) {
+    res.status(500).json({
+      status: 'error',
+      code: err.code || 'UNKNOWN',
+      message: (err.message || 'Error desconocido').slice(0, 160),
+    });
+  }
+});
+
 // Documentación OpenAPI
 try {
   const swaggerDocument = YAML.load(path.join(__dirname, 'docs', 'openapi.yaml'));
