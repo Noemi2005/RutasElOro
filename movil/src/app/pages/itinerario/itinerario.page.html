@@ -59,7 +59,7 @@
           <label class="campo__etiqueta" [attr.for]="'fecha-' + item.destinoId">Fecha tentativa</label>
           <div class="campo__control">
             <ion-icon class="campo__icono" name="calendar-outline" aria-hidden="true"></ion-icon>
-            <input [id]="'fecha-' + item.destinoId" type="date" [(ngModel)]="item.fechaTentativa" />
+            <input [id]="'fecha-' + item.destinoId" type="date" [min]="hoy" [(ngModel)]="item.fechaTentativa" />
           </div>
         </div>
 
@@ -102,7 +102,7 @@
   <ion-toast
     [isOpen]="!!toastMsg()"
     [message]="toastMsg() || ''"
-    color="success"
+    [color]="toastColor()"
     [duration]="2500"
     (didDismiss)="toastMsg.set(null)"
   ></ion-toast>

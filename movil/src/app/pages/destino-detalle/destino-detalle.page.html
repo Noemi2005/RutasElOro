@@ -82,7 +82,7 @@
             <label class="campo__etiqueta" for="det-fecha-tentativa">Fecha tentativa de visita</label>
             <div class="campo__control">
               <ion-icon class="campo__icono" name="calendar-outline" aria-hidden="true"></ion-icon>
-              <input id="det-fecha-tentativa" type="date" [(ngModel)]="fechaTentativa" />
+              <input id="det-fecha-tentativa" type="date" [min]="hoy" [(ngModel)]="fechaTentativa" />
             </div>
           </div>
 

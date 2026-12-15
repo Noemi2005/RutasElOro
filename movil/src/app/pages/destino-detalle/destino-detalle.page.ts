@@ -15,6 +15,7 @@ import { DestinoService } from '../../services/destino.service';
 import { ItinerarioService } from '../../services/itinerario.service';
 import { NetworkService } from '../../services/network.service';
 import { ReservaService } from '../../services/reserva.service';
+import { esFechaAnteriorAHoy, fechaLocalISO } from '../../utils/fecha';
 
 @Component({
   selector: 'app-destino-detalle',
@@ -58,7 +59,8 @@ export class DestinoDetallePage implements OnInit {
   readonly toastColor = signal<'success' | 'danger' | 'warning'>('success');
 
   cuposPorSalida: Record<string, number> = {};
-  fechaTentativa = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  readonly hoy = fechaLocalISO();
+  fechaTentativa = fechaLocalISO(new Date(Date.now() + 3 * 24 * 3600 * 1000));
 
   async ngOnInit(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id');
@@ -121,6 +123,10 @@ export class DestinoDetallePage implements OnInit {
   async guardarEnItinerario(): Promise<void> {
     const d = this.destino();
     if (!d) return;
+    if (esFechaAnteriorAHoy(this.fechaTentativa)) {
+      this.mostrarToast('La fecha tentativa no puede ser anterior a hoy.', 'warning');
+      return;
+    }
     await this.itinerarioService.agregarDestino(d, this.fechaTentativa);
     this.mostrarToast('Destino guardado en tu itinerario sin conexión.', 'success');
   }

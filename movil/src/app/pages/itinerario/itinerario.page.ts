@@ -12,6 +12,7 @@ import type { ItinerarioItem } from '../../models/itinerario.model';
 import { AuthService } from '../../services/auth.service';
 import { ItinerarioService } from '../../services/itinerario.service';
 import { NetworkService } from '../../services/network.service';
+import { esFechaAnteriorAHoy, fechaLocalISO } from '../../utils/fecha';
 
 @Component({
   selector: 'app-itinerario',
@@ -36,6 +37,8 @@ export class ItinerarioPage implements OnInit {
   readonly itinerario = inject(ItinerarioService);
   readonly network = inject(NetworkService);
   readonly toastMsg = signal<string | null>(null);
+  readonly toastColor = signal<'success' | 'warning'>('success');
+  readonly hoy = fechaLocalISO();
   readonly mapaItem = signal<ItinerarioItem | null>(null);
 
   async ngOnInit(): Promise<void> {
@@ -43,12 +46,19 @@ export class ItinerarioPage implements OnInit {
   }
 
   async guardarCambios(item: ItinerarioItem): Promise<void> {
+    if (esFechaAnteriorAHoy(item.fechaTentativa)) {
+      this.toastColor.set('warning');
+      this.toastMsg.set('La fecha tentativa no puede ser anterior a hoy.');
+      return;
+    }
     await this.itinerario.actualizarItem(item.destinoId, item.fechaTentativa, Number(item.ordenVisita) || 1);
+    this.toastColor.set('success');
     this.toastMsg.set('Itinerario actualizado localmente.');
   }
 
   async eliminar(destinoId: string): Promise<void> {
     await this.itinerario.eliminarItem(destinoId);
+    this.toastColor.set('success');
     this.toastMsg.set('Destino eliminado de tu itinerario.');
   }
 

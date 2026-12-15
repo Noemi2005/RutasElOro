@@ -41,9 +41,8 @@
   width: 100%;
   max-width: 320px;
   height: auto;
-  border-radius: var(--radio-campo);
-  background-color: var(--color-fondo);
-  padding: var(--espacio-2);
+  margin-inline: auto;
+  background: transparent;
 }
 
 .portada-hero__lema {
