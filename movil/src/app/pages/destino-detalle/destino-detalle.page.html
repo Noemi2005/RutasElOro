@@ -56,9 +56,20 @@
         @if (d.imagenes && d.imagenes.length > 1) {
         <section class="tarjeta">
           <h2 class="tarjeta__titulo">Galería de Fotos ({{ d.imagenes.length }})</h2>
+          <p class="tarjeta__subtitulo">Toca una foto para verla en grande</p>
           <div class="detalle__galeria">
             @for (img of d.imagenes; track $index) {
-            <img class="detalle__foto" [src]="img" [alt]="d.titulo + ' foto ' + ($index + 1)" />
+            <button
+              type="button"
+              class="detalle__foto-boton"
+              [attr.aria-label]="'Ver foto ' + ($index + 1) + ' de ' + d.titulo + ' en grande'"
+              (click)="abrirFoto($index)"
+            >
+              <img class="detalle__foto" [src]="img" [alt]="d.titulo + ' foto ' + ($index + 1)" />
+              <span class="detalle__foto-lupa" aria-hidden="true">
+                <ion-icon name="expand-outline"></ion-icon>
+              </span>
+            </button>
             }
           </div>
         </section>
@@ -190,6 +201,53 @@
         </section>
       </div>
     </div>
+
+    <ion-modal class="visor-foto" [isOpen]="fotoActiva() !== null" (didDismiss)="cerrarFoto()">
+      <ng-template>
+        @if (fotoUrl(); as url) {
+        <div class="visor" role="dialog" aria-modal="true" aria-label="Visor de fotos del destino">
+          <header class="visor__barra">
+            <span class="visor__contador">{{ fotoActiva()! + 1 }} / {{ imagenes().length }}</span>
+            <button type="button" class="visor__cerrar" (click)="cerrarFoto()" aria-label="Cerrar visor">
+              <ion-icon name="close-outline"></ion-icon>
+            </button>
+          </header>
+
+          <div class="visor__lienzo">
+            @if (imagenes().length > 1) {
+            <button
+              type="button"
+              class="visor__nav visor__nav--anterior"
+              (click)="fotoAnterior($event)"
+              aria-label="Foto anterior"
+            >
+              <ion-icon name="chevron-back-outline"></ion-icon>
+            </button>
+            }
+
+            <img class="visor__imagen" [src]="url" [alt]="(destino()?.titulo ?? 'Destino') + ' en grande'" />
+
+            @if (imagenes().length > 1) {
+            <button
+              type="button"
+              class="visor__nav visor__nav--siguiente"
+              (click)="fotoSiguiente($event)"
+              aria-label="Foto siguiente"
+            >
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </button>
+            }
+          </div>
+
+          <p class="visor__pie">
+            {{ destino()?.titulo }} @if (imagenes().length > 1) {
+            <span> · Usa las flechas para cambiar de foto</span>
+            }
+          </p>
+        </div>
+        }
+      </ng-template>
+    </ion-modal>
     }
   </main>
 

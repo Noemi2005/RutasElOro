@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { IonContent, IonHeader, IonIcon, IonRefresher, IonRefresherContent, IonToast } from '@ionic/angular';
+import { IonContent, IonHeader, IonIcon, IonModal, IonRefresher, IonRefresherContent, IonToast } from '@ionic/angular';
 
 import { AvisoEstadoComponent } from '../../components/aviso-estado/aviso-estado.component';
 import { BarraNavegacionComponent } from '../../components/barra-navegacion/barra-navegacion.component';
@@ -26,6 +26,7 @@ import { ReservaService } from '../../services/reserva.service';
     IonHeader,
     IonContent,
     IonIcon,
+    IonModal,
     IonRefresher,
     IonRefresherContent,
     IonToast,

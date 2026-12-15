@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
 import type { OnInit } from '@angular/core';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { IonContent, IonHeader, IonIcon, IonToast } from '@ionic/angular';
+import { IonContent, IonHeader, IonIcon, IonModal, IonToast } from '@ionic/angular';
 
 import { AvisoEstadoComponent } from '../../components/aviso-estado/aviso-estado.component';
 import { BarraNavegacionComponent } from '../../components/barra-navegacion/barra-navegacion.component';
@@ -26,6 +26,7 @@ import { ReservaService } from '../../services/reserva.service';
     IonHeader,
     IonContent,
     IonIcon,
+    IonModal,
     IonToast,
     BarraNavegacionComponent,
     AvisoEstadoComponent,
@@ -44,6 +45,12 @@ export class DestinoDetallePage implements OnInit {
   readonly destino = signal<Destino | null>(null);
   readonly loading = signal(false);
   readonly reservandoId = signal<string | null>(null);
+  readonly fotoActiva = signal<number | null>(null);
+  readonly imagenes = computed(() => this.destino()?.imagenes ?? []);
+  readonly fotoUrl = computed(() => {
+    const index = this.fotoActiva();
+    return index === null ? null : (this.imagenes()[index] ?? null);
+  });
   readonly toastMsg = signal<string | null>(null);
   readonly toastColor = signal<'success' | 'danger' | 'warning'>('success');
 
@@ -72,6 +79,31 @@ export class DestinoDetallePage implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  abrirFoto(index: number): void {
+    this.fotoActiva.set(index);
+  }
+
+  cerrarFoto(): void {
+    this.fotoActiva.set(null);
+  }
+
+  fotoAnterior(event: Event): void {
+    event.stopPropagation();
+    this.moverFoto(-1);
+  }
+
+  fotoSiguiente(event: Event): void {
+    event.stopPropagation();
+    this.moverFoto(1);
+  }
+
+  private moverFoto(delta: number): void {
+    const actual = this.fotoActiva();
+    const total = this.destino()?.imagenes?.length ?? 0;
+    if (actual === null || total === 0) return;
+    this.fotoActiva.set((actual + delta + total) % total);
   }
 
   abrirEnMapa(): void {

@@ -93,59 +93,79 @@
     </section>
     }
 
-    <!-- Formulario de reseña -->
-    @if (selectedReserva(); as sel) {
-    <section class="tarjeta tarjeta--flotante">
-      <div>
-        <h2 class="tarjeta__titulo">{{ editingResenaId() ? 'Editar Reseña (En línea)' : 'Escribir Reseña' }}</h2>
-        <p class="tarjeta__subtitulo">{{ sel.destino_titulo }}</p>
-      </div>
-
-      <form class="formulario" [formGroup]="resenaForm" (ngSubmit)="enviarResena()" novalidate>
-        <div class="campo">
-          <label class="campo__etiqueta" for="resena-calificacion">Calificación (1 a 5)</label>
-          <div class="campo__control">
-            <ion-icon class="campo__icono" name="star-outline" aria-hidden="true"></ion-icon>
-            <select id="resena-calificacion" formControlName="calificacion">
-              <option [ngValue]="5">5 - Excelente</option>
-              <option [ngValue]="4">4 - Muy bueno</option>
-              <option [ngValue]="3">3 - Bueno</option>
-              <option [ngValue]="2">2 - Regular</option>
-              <option [ngValue]="1">1 - Deficiente</option>
-            </select>
+    <!-- Formulario de reseña (modal para no empujar ni tapar la lista de reservas) -->
+    <ion-modal class="resena-modal" [isOpen]="!!selectedReserva()" (didDismiss)="cerrarFormulario()">
+      <ng-template>
+        @if (selectedReserva(); as sel) {
+        <ion-header class="ion-no-border resena-modal__cabecera">
+          <div class="resena-modal__barra">
+            <div>
+              <span class="linea-superior">Tu opinión</span>
+              <h2 class="titulo-seccion">
+                {{ editingResenaId() ? 'Editar' : 'Escribir' }}
+                <span class="cursiva cursiva--accion">Reseña</span>
+              </h2>
+              <p class="tarjeta__subtitulo">{{ sel.destino_titulo }}</p>
+            </div>
+            <button
+              type="button"
+              class="resena-modal__cerrar"
+              (click)="cerrarFormulario()"
+              aria-label="Cerrar formulario de reseña"
+            >
+              <ion-icon name="close-outline"></ion-icon>
+            </button>
           </div>
-        </div>
+        </ion-header>
 
-        <div
-          class="campo"
-          [class.campo--error]="resenaForm.controls.comentario.touched && resenaForm.controls.comentario.invalid"
-        >
-          <label class="campo__etiqueta" for="resena-comentario">Tu experiencia</label>
-          <div class="campo__control">
-            <textarea
-              id="resena-comentario"
-              formControlName="comentario"
-              rows="3"
-              placeholder="Comparte tu opinión sobre esta salida..."
-            ></textarea>
-          </div>
-          @if (resenaForm.controls.comentario.touched && resenaForm.controls.comentario.invalid) {
-          <span class="campo__error">Escribe al menos 5 caracteres sobre tu experiencia.</span>
-          }
-        </div>
+        <ion-content class="ion-padding">
+          <form class="formulario" [formGroup]="resenaForm" (ngSubmit)="enviarResena()" novalidate>
+            <div class="campo">
+              <label class="campo__etiqueta" for="resena-calificacion">Calificación (1 a 5)</label>
+              <div class="campo__control">
+                <ion-icon class="campo__icono" name="star-outline" aria-hidden="true"></ion-icon>
+                <select id="resena-calificacion" formControlName="calificacion">
+                  <option [ngValue]="5">5 - Excelente</option>
+                  <option [ngValue]="4">4 - Muy bueno</option>
+                  <option [ngValue]="3">3 - Bueno</option>
+                  <option [ngValue]="2">2 - Regular</option>
+                  <option [ngValue]="1">1 - Deficiente</option>
+                </select>
+              </div>
+            </div>
 
-        <div class="reservas__acciones">
-          <button type="submit" class="boton boton--principal">
-            <ion-icon name="send-outline"></ion-icon>
-            <span>{{ network.isOnline() ? 'Enviar reseña' : 'Guardar en cola offline' }}</span>
-          </button>
-          <button type="button" class="boton boton--secundario" (click)="cerrarFormulario()">
-            <span>Cancelar</span>
-          </button>
-        </div>
-      </form>
-    </section>
-    }
+            <div
+              class="campo"
+              [class.campo--error]="resenaForm.controls.comentario.touched && resenaForm.controls.comentario.invalid"
+            >
+              <label class="campo__etiqueta" for="resena-comentario">Tu experiencia</label>
+              <div class="campo__control">
+                <textarea
+                  id="resena-comentario"
+                  formControlName="comentario"
+                  rows="4"
+                  placeholder="Comparte tu opinión sobre esta salida..."
+                ></textarea>
+              </div>
+              @if (resenaForm.controls.comentario.touched && resenaForm.controls.comentario.invalid) {
+              <span class="campo__error">Escribe al menos 5 caracteres sobre tu experiencia.</span>
+              }
+            </div>
+
+            <div class="reservas__acciones">
+              <button type="submit" class="boton boton--principal">
+                <ion-icon name="send-outline"></ion-icon>
+                <span>{{ network.isOnline() ? 'Enviar reseña' : 'Guardar en cola offline' }}</span>
+              </button>
+              <button type="button" class="boton boton--secundario" (click)="cerrarFormulario()">
+                <span>Cancelar</span>
+              </button>
+            </div>
+          </form>
+        </ion-content>
+        }
+      </ng-template>
+    </ion-modal>
 
     <!-- Listado de reservas -->
     @if (loading()) {
